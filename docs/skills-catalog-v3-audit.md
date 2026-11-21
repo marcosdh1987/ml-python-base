@@ -16,7 +16,7 @@ all five adapter files. Baseline gates green (`make check-sync`, 134 tests).
 | Finding | Evidence |
 |---|---|
 | duplicate capability | `source-command-verify` ≡ `verify_changes`; `source-command-retro` ≡ `retrospective`. Both first-party, parked under `skills-external/` for a historical engine limitation. No consumer by name in the lab or in `ml-langchain-agent` (only generated artifacts mention them). |
-| legacy alias | `execute_engineering_task`, `create_use_case`, `create_repository_interface` no longer exist here but were listed twice in `README.md` and still live in `ml-langchain-agent`. |
+| legacy alias | `execute_engineering_task`, `create_use_case`, `create_repository_interface` no longer exist here but were listed twice in `README.md` and may still live in derived projects. |
 | overlapping trigger | vendored `brainstorming`: "You MUST use this before ANY creative work" + `<HARD-GATE>` neutralised `brainstorm_quick`; `.agents/rules/GEMINI.md` told the model to "choose the stricter one", contradicting `docs/skills-management.md`. |
 | conflicting instruction / unsafe side effect | `finishing-a-development-branch` runs `git merge`, `git push`, `gh pr create`, `git branch -D`; `writing-plans`, `subagent-driven-development`, `brainstorming`, `using-git-worktrees`, `executing-plans` instruct commits. The "NEVER commit/push" rule existed only in `AGENTS.md` and `GEMINI.md`. |
 | documentation drift | three hand-maintained skill lists (`README.md`, `.github/skills/README.md`, `docs/skills-management.md`) disagreed with each other and with the tree. |
@@ -334,7 +334,7 @@ Decisions, not guesses:
 - OpenCode has no `ask`-style permission rule for git mutations yet (the policy is
   rendered in `OPENCODE.md` and in the projected skills; a `permission` rule in
   `opencode.json` needs its headless behaviour confirmed in the lab first).
-- Downstream repositories (`ml-langchain-agent`, the lab) need the platform upgrade
-  before syncing protocol-2 governance; the migration steps are in §6.
+- Downstream repositories need the platform upgrade before syncing protocol-2
+  governance; the migration steps are in §6.
 - `triggers` need light curation when a skill's scope changes; the routing suite
   fails loudly when they drift.

@@ -5,13 +5,110 @@ All notable changes to this template are documented here. The format is based on
 [Semantic Versioning](https://semver.org/). Downstream projects adopt a release with
 `make template-sync REF=vX.Y.Z` (see `docs/template-sync.md`).
 
-## [1.0.0]
+## [2.2.0]
 
-First MAJOR release: the skills catalog is reorganized, two duplicate skills are
-removed, and `[template_sync].protocol` moves to **2**. Downstream repositories
-must adopt the platform upgrade (the `skills_sync` engine plus the registry's
-`[catalog]` blocks) before syncing protocol-2 governance — migration steps in
-[`docs/skills-catalog-v3-audit.md`](docs/skills-catalog-v3-audit.md) §6.
+`[template_sync].protocol` stays **2**: no adapter template needs a new engine
+capability, so a protocol-2 consumer can adopt this release. The governance
+changes (`.github/standards.md`, `.github/automation.md`) travel with
+`make template-sync`; the platform changes need the consumer's own reviewed PR
+(see *Migration* below).
+
+### Fixed
+- `make test` fails when a test fails. It used to run `make format` and
+  `make fix` first, mutating the tree, and ended with
+  `|| echo "No tests found to run"`, so a failing suite exited 0. It now runs
+  pytest with coverage only and propagates the failure.
+  `tests/test_makefile_test_targets.py` guards the contract against a stub
+  virtualenv.
+
+### Added
+- **Authorship rule and `commit-msg` guard.** `.github/standards.md` →
+  Authorship: the developer is the sole author of every commit and PR; AI agents
+  never appear as author, committer or co-author, never set a git identity, and
+  never add AI co-author or "Generated with" lines. `scripts/check_commit_authorship.py`
+  enforces it as the `commit-authorship` hook at the `commit-msg` stage, which
+  `make setup-hooks` now installs (as does a plain `pre-commit install`, via
+  `default_install_hook_types`). The guard ignores the diff `git commit -v`
+  appends below the scissors line. Each adapter's runtime rules carry one line
+  pointing at the rule. The harness lab's full `make ci` hook is documented as
+  an optional pre-push add-on in `docs/development-hooks.md`, not shipped (every
+  commit would pay a full `make ci`; about three minutes in the lab).
+- `make test-integration` runs the tests marked `integration`; `make test-unit`
+  now runs the rest (`-m "not integration"`).
+
+### Docs
+- ADR-0003 amendment: the harness lab's first `full` vs `minimal` measurement
+  (Claude Haiku 4.5, four cases, 11 valid runs per arm). Recorded as a
+  measurement, not proof: `minimal` stays the default and unchanged.
+
+### Migration (platform paths)
+The release tooling classifies these as platform changes and recommends MAJOR.
+They are additive and backward compatible, so this release is minor, like
+2.1.0. A consumer adopts them in its own reviewed PR:
+- `Makefile`: the `test`, `test-unit`, `test-integration` and `setup-hooks`
+  targets. A pipeline that relied on `make test` exiting 0 with failing tests
+  now fails; that is the fix. `make test-unit` used to run the whole suite and
+  now skips tests marked `integration`; a pipeline that runs only `test-unit`
+  should add `make test-integration` (or use `make test`).
+- `scripts/check_commit_authorship.py` and `.pre-commit-config.yaml`, now listed
+  as platform paths in `adapters/registry.toml`. Re-run `make setup-hooks` to
+  install the `commit-msg` hook.
+- Bring `tests/test_makefile_test_targets.py` and
+  `tests/test_check_commit_authorship.py` along.
+- The authorship line in each adapter's runtime rules (`CLAUDE.md`,
+  `AGENTS.md`, `OPENCODE.md`, `.agents/rules/GEMINI.md`,
+  `.github/copilot-instructions.md`) sits in hand-written text that
+  `make template-sync` does not deliver; copy it by hand. The rule itself
+  reaches agents through `.github/standards.md`.
+
+A consumer that syncs governance before adopting the platform gets the
+authorship rule without the hook (the rule applies, only its enforcement is
+missing), and a `.github/automation.md` that describes the new `make test`
+before its own Makefile has it.
+
+## [2.1.0]
+
+### Changed
+- feat(skills): harness levels — minimal / full per project (ADR-0003)
+
+## [Unreleased]
+
+### Added (minor — becomes 2.1.0)
+- **Harness levels** (ADR-0003). A project carries `minimal` (7 skills: plan,
+  debug, verify, research, review, `writing-plans`, `brainstorm_quick`) or `full`
+  (every live skill). The other skills stay in `.github/skills*/` as optional
+  add-ons: not linked, not listed in adapters, switched on with `include` in
+  `harness.toml`.
+  - Defined in `.github/harness-levels.toml` (governance); selected in the
+    project-owned `harness.toml`.
+  - `make init NAME=x` defaults to `minimal`; `LEVEL=full` keeps everything.
+  - `make skill-level [SET=minimal|full]` lists or switches the level.
+  - Under a level, adapters never route to a skill the project does not carry
+    (intents, routing rules and legacy aliases are filtered). The catalog page
+    marks each skill *carried* or *optional*.
+  - No `harness.toml` means `full`, with byte-identical output. Protocol stays 2.
+
+### Changed
+- `TEMPLATE_REPO` and the template-sync docs point at
+  `git@github.com:xmartlabs/sdlc-ml-python-template.git`. `make init` preserves
+  upstream lines under both the current and the former (`ml-python-base`) name.
+- The operating playbook and `/plan`, `/orchestrate` name full-level skills
+  (`brainstorming`, `subagent-driven-development`) as "if carried", so they read
+  correctly at either level.
+
+## [2.0.0]
+
+### Changed
+- Add comprehensive tests for skills synchronization and governance
+
+## [Unreleased]
+
+Skills catalog v3, adopted from the upstream template. **Breaking**: two duplicate
+skills are removed and `[template_sync].protocol` moves to **2**, so projects that
+vendor the `skills_sync` engine must adopt the platform upgrade (engine + the
+registry's `[catalog]` blocks) before syncing protocol-2 governance. Migration
+steps: [`docs/skills-catalog-v3-audit.md`](docs/skills-catalog-v3-audit.md) §6.
+Classified MAJOR by the release tooling (removals + platform paths).
 
 ### Added
 - **Skills catalog v3** (`docs/skills-guide.md`, `docs/generated/skills-catalog.md`,
@@ -96,38 +193,37 @@ must adopt the platform upgrade (the `skills_sync` engine plus the registry's
   `create_repository_interface`, resolve through `[alias.*]` and are listed as
   legacy names in every adapter.
 
-## [0.9.0]
+## [1.1.0]
 
-### Changed
-- feat: support internal skills as directories with executable helpers
-- docs: document the two internal skill shapes
+Internal skills gain the shape external skills always had: a folder. Backward
+compatible — every existing flat `.md` skill projects byte-identically.
 
 ### Added
-- **Internal skills may be folders.** An internal skill is no longer restricted
-  to a flat `.github/skills/<name>.md`: it may be a `<name>/` directory with
-  `SKILL.md` as its entry point and the scripts, templates or references it runs
-  beside it. Shape and provenance are now independent, so an internally authored
-  skill that ships a script no longer has to be smuggled into
-  `.github/skills-external/`. `Skill.is_bundle` exposes the shape, and the linker
-  branches on it instead of on `kind`.
+- **Internal skills may be folders** (`skills_sync/discovery.py`,
+  `skills_sync/models.py`, `skills_sync/linker.py`): an internal skill is no longer
+  restricted to a flat `.github/skills/<name>.md`. It may be a `<name>/` directory
+  with `SKILL.md` as its entry point and the scripts, templates or references it runs
+  beside it; a directory without `SKILL.md` is not a skill and is skipped. Shape and
+  provenance are now independent, so an internally authored skill that ships a script
+  no longer has to be smuggled into `.github/skills-external/`. `Skill.is_bundle`
+  exposes the shape and the linker branches on it instead of on `kind`.
 - **Documented both skill shapes** (`docs/skills-management.md`,
-  `.github/skills/README.md`, `CONTRIBUTING.md`): which layout to use, that the
-  skill name comes from the file stem or folder name rather than the frontmatter,
-  and that agents must call the governed path of a bundled script
-  (`.github/skills/<name>/<script>`) — never a native copy, which is rebuilt on
-  every sync.
+  `.github/skills/README.md`, `CONTRIBUTING.md`): which layout to use, that the skill name comes from the file stem or folder name
+  rather than the frontmatter, and that agents must call the governed path of a
+  bundled script (`.github/skills/<name>/<script>`) — never a native copy, which is
+  rebuilt on every sync.
 
 ### Fixed
-- **Bundled scripts stay executable in copied views.** The copy strategy used by
-  Antigravity replicated files with `shutil.copyfile`, which drops the mode bit,
-  so a projected helper script was not runnable. It now uses `copy2`. Folder
-  digests hash content only, so no manifest changes.
+- **Bundled scripts stay executable in copied views** (`skills_sync/linker.py`): the
+  copy strategy used by Antigravity replicated files with `shutil.copyfile`, which
+  drops the mode bit, so a projected helper script was not runnable. It now uses
+  `copy2`. Folder digests hash content only, so no manifest changes.
 
-## [0.8.0]
+## [1.0.0]
 
-Lessons back-ported from the organizational release of this template
-(`xmartlabs/sdlc-ml-python-template` v1.0.0). Distribution and open-source
-readiness work; no functional change to the harness.
+First release from the organizational repository (`xmartlabs/sdlc-ml-python-template`),
+snapshotted from the personal template at v0.7.0 with squashed history. Distribution
+and open-source readiness work; no functional change to the harness.
 
 ### Added
 - **Apache-2.0 licence and third-party attribution** (`LICENSE`, `NOTICE`): the
@@ -136,44 +232,49 @@ readiness work; no functional change to the harness.
   [obra/superpowers](https://github.com/obra/superpowers) (MIT),
   [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT),
   [the-elements-of-style](https://github.com/obra/the-elements-of-style) (Public
-  Domain), and two that are first-party. All inbound licences are compatible with
-  Apache-2.0 outbound.
+  Domain), and two that turned out to be first-party. All inbound licences are
+  compatible with Apache-2.0 outbound.
 - **Declared provenance for vendored skills** (`adapters/registry.toml`,
-  `skills_sync/config.py`, `skills_sync/lockfile.py`): a new `[external_skill]`
-  table records `upstream` and `license` per skill, which `make sync-skills` now
-  emits into every `skills-lock.json` entry. An undeclared skill renders as
-  `UNKNOWN` and fails `make check`, so redistribution rights cannot silently
-  lapse. Documented in `docs/skills-management.md`.
+  `skills_sync/config.py`, `skills_sync/lockfile.py`): a new `[external_skill]` table
+  records `upstream` and `license` per skill, which `make sync-skills` now emits into
+  every `skills-lock.json` entry. An undeclared skill renders as `UNKNOWN` and fails
+  `make check`, so redistribution rights cannot silently lapse again.
 - **Community and governance files**: `SECURITY.md` (private vulnerability
   reporting), `CONTRIBUTING.md`, `.github/CODEOWNERS`,
   `.github/PULL_REQUEST_TEMPLATE.md`.
 
 ### Changed
 - **CI runs with least privilege** (both workflows): added
-  `permissions: contents: read`. Previously both inherited the repository
-  default, which is often read/write on every scope.
+  `permissions: contents: read`. Previously both inherited the repository default,
+  which is often read/write on every scope.
 - **Release manifests name the repository being released**
-  (`scripts/harness_release.py`): the hardcoded `REPOSITORY` constant is now
+  (`scripts/harness_release.py`): the hardcoded personal `REPOSITORY` constant is now
   `repository()`, resolving from `HARNESS_RELEASE_REPOSITORY`, then the `origin`
   remote, then a default. Forks and downstream projects stamp their own slug.
-- **README states what the repository is**: a template shipping an AI harness and
-  a skills-projection engine, not an ML application. Repaired two `U+FFFD`
-  corruptions, one of which had swallowed the "Dev Containers" heading into a
-  code fence.
+- **README states what the repository is**: a template shipping an AI harness and a
+  skills-projection engine, not an ML application. Repaired two `U+FFFD` corruptions,
+  one of which had swallowed the "Dev Containers" heading into a code fence.
 - **English-only code artifacts** (`pyproject.toml`, `.gitignore`,
-  `.devcontainer/*`): translated the remaining Spanish comments and the project
-  description, per the repository's own Runtime Rules.
-- **`.env.example` flags the gateway aliases as an example topology** tied to one
-  LiteLLM instance, so template consumers know to replace them.
+  `.devcontainer/*`): translated the remaining Spanish comments, per the repository's
+  own Runtime Rules.
+- **`.env.example` and `opencode.json` describe an example topology**, not one
+  private LiteLLM instance. The previous model aliases resolved only against the
+  original author's gateway.
 
 ### Removed
 - **Dead application scaffolding** (`Makefile`, `README.md`): the
-  `run-dev`/`run-api`/`run-question`/`run-interactive` targets and the Docker
+  `run-dev`/`run-api`/`run-question`/`run-interactive` targets and the whole Docker
   section referenced `api.py`, `main.py`, `Dockerfile.api`, `langgraph` and
-  `uvicorn` — none of which exist in the template. The `run-batch-test` help
-  lines pointed at targets that were never defined.
+  `uvicorn` — none of which exist or are declared. They were advertised in
+  `make help` and the README, so a new developer hit them immediately.
 - **Stale `.gitignore` rules** from an unrelated earlier project (`webapp01/`,
   `dash/`, `milvus/`, `.promptflow/`, `.langgraph_api/`, notebook data paths).
+- **Project memory reset** (`memory/learnings.md`): the template now ships an empty
+  learnings file instead of the originating project's session history. Everything
+  substantive in it was already captured permanently — the CI git-identity gotcha in
+  `docs/harness-release-lifecycle.md`, the docs-coverage rule in `CONTRIBUTING.md`
+  and the workflow, and the repo-agnostic debugging protocol in
+  `.github/skills/systematic_debugging.md`.
 
 ## [0.7.0]
 

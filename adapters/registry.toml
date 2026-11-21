@@ -23,6 +23,7 @@ protocol = 2
 governance_paths = [
     ".github/skills",
     ".github/skills-external",
+    ".github/harness-levels.toml",
     ".github/agents",
     ".github/architecture.md",
     ".github/standards.md",
@@ -37,6 +38,8 @@ platform_paths = [
     "src/ml_python_base/skills_sync",
     "scripts/template_sync.py",
     "scripts/init_project.py",
+    "scripts/check_commit_authorship.py",
+    ".pre-commit-config.yaml",
     "Makefile",
     "adapters/registry.toml",
     "pyproject.toml",
