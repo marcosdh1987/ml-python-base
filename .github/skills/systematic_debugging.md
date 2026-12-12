@@ -56,6 +56,9 @@ This skill is a workflow to follow inline, not an agent to invoke or delegate to
    and use the printed path. Open the failing test plus the implementation it
    exercises from that root, and restate the exact exception type, message,
    operands, and failing call site (file:line) before hypothesizing.
+   Then search `memory/learnings.md` for the symptom: if the problem has
+   earlier attempts, read them before the first hypothesis, and do not repeat a
+   refuted one without stating what is different.
 2. **Reproduce first.** Establish a reliable, minimal repro before changing code,
    using the repo's own documented runner (check `Makefile`, `tox.ini`,
    `scripts/`, CONTRIBUTING; here: `make test` / focused `uv run pytest`); else
@@ -74,13 +77,16 @@ This skill is a workflow to follow inline, not an agent to invoke or delegate to
    text from that exact output, and retry with a smaller hunk — never retry the
    same patch or free-hand the line. Keep edits small and incremental until the
    current failure is verified fixed.
-6. **Verify.** After every edit batch, run a fast parse/compile check
-   (`python -m py_compile <changed files>`) before any smoke test. Then re-run
-   the exact rule-2 repro and the relevant tests via the same runner order —
-   done means that rerun passes. After a failed verification, make a new code
-   change or take the next diagnostic step; never re-read unchanged code, never
-   repeat the same failed command more than twice, and never treat a
-   parse/syntax check alone as verification. Add a regression test when
-   practical (`test-driven-development`).
+6. **Verify.** After every edit batch, run a fast parse/compile check (`python -m
+   py_compile <changed files>`) before any smoke test. Write down what the fix
+   should change (its `Expected`), then re-run the exact rule-2 repro and the
+   relevant tests via the same runner order — done means that rerun passes. After a
+   failed verification, make a new code change or take the next diagnostic step;
+   never re-read unchanged code, never repeat the same failed command more than
+   twice, and never treat a parse/syntax check alone as verification. Add a
+   regression test when practical (`test-driven-development`). A fix you expected to
+   work that does not hold is an attempt: record it (Expected versus Observed) in
+   `memory/learnings.md` before the next one; it opens the problem if there is none
+   yet.
 7. **Record.** Capture any non-obvious gotcha in `memory/learnings.md`.
 8. Comply with governance: `.github/architecture.md`, `.github/standards.md`.
