@@ -5,6 +5,19 @@ All notable changes to this template are documented here. The format is based on
 [Semantic Versioning](https://semver.org/). Downstream projects adopt a release with
 `make template-sync REF=vX.Y.Z` (see `docs/template-sync.md`).
 
+## [Unreleased]
+
+### Changed
+
+- Project memory records a recurring problem as a problem with attempts (ADR-0004).
+  Each attempt states what changed, `Expected` (written before checking), what it
+  was compared against, `Observed`, and the context. Failed attempts are marked
+  `Refuted` and kept instead of deleted. `retrospective`, `/retro` and
+  `systematic_debugging` follow the format, and the ADR template gains
+  `Expected outcome` and `Observed outcome`. Based on Yu et al.,
+  arXiv:2611.18856. The governed skills travel with `make template-sync`. The ADR
+  template, `/retro` and `memory/` do not: copy those changes by hand.
+
 ## [2.2.0]
 
 `[template_sync].protocol` stays **2**: no adapter template needs a new engine

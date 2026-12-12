@@ -3,6 +3,8 @@
 An ADR captures a single significant decision: the context that forced a choice, the
 choice made, and its consequences. ADRs are immutable once accepted — if a decision
 changes, write a new ADR that supersedes the old one rather than editing history.
+The one exception is `Observed outcome`, which is filled in later with the date
+and the evidence.
 
 ## When to write an ADR
 
@@ -32,6 +34,7 @@ The `/adr` slash command (Claude Code) scaffolds a new record from the template.
 - [0001 — Record architecture decisions](0001-record-architecture-decisions.md)
 - [0002 — Layer the skills catalog with metadata, overlays and routing evals](0002-skills-catalog-v3-metadata-overlays-routing.md)
 - [0003 — A project carries a harness level, not the whole catalog](0003-a-project-carries-a-harness-level-not-the-whole-catalog.md)
+- [0004 — Memory records attempts, not only conclusions](0004-memory-records-attempts-not-only-conclusions.md)
 
 ## Why ADRs exist
 
