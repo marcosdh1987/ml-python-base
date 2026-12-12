@@ -4,9 +4,10 @@
 > to avoid. Append new entries at the top. One fact per entry.
 >
 > Record a fact here the moment you learn something that would have saved you time.
-> Skip anything already obvious from the code, the docs, or commit messages. Delete
-> entries that turn out to be wrong rather than leaving them to mislead. See
-> `memory/README.md` for the entry format and `/retro` to capture them at the end of
+> Skip anything already obvious from the code, the docs, or commit messages. Correct
+> facts that turn out to be wrong, but never delete a failed attempt: mark it
+> Refuted. A problem you keep working on gets the problem and attempt format. See
+> `memory/README.md` for both formats, and `/retro` to capture entries at the end of
 > a unit of work.
 
 <!--
@@ -18,6 +19,18 @@ Template for a new entry — newest first, directly below this comment.
 
 **Why it matters:** <the consequence — why the next person should care>
 **How to apply:** <what to do differently next time>
+
+Template for a problem you keep working on (open it the second time it happens):
+
+## Problem: <root cause, not the symptom> — opened <YYYY-MM-DD>
+
+### Attempt 1 — <YYYY-MM-DD> — <Confirmed | Refuted | Inconclusive>
+
+- **Changed:** <what you did, and where>
+- **Expected:** <written before checking; a value against today's>
+- **Compared against:** <the baseline>
+- **Observed:** <what happened, with the command, run or metric>
+- **Context:** <model, dataset, environment, version>
 -->
 
 ## A commit-msg hook sees more than the final message — 2026-11-19

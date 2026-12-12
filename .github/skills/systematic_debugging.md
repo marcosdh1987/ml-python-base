@@ -82,5 +82,9 @@ This skill is a workflow to follow inline, not an agent to invoke or delegate to
    repeat the same failed command more than twice, and never treat a
    parse/syntax check alone as verification. Add a regression test when
    practical (`test-driven-development`).
-7. **Record.** Capture any non-obvious gotcha in `memory/learnings.md`.
+7. **Record.** Capture any non-obvious gotcha in `memory/learnings.md`. Before the
+   first hypothesis, search it for the symptom: if the problem has earlier
+   attempts, read them and do not repeat a refuted one without stating what is
+   different. When a fix you expected to work does not, record that attempt
+   (expected versus observed) before trying the next one.
 8. Comply with governance: `.github/architecture.md`, `.github/standards.md`.
