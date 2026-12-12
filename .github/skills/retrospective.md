@@ -52,6 +52,7 @@ not re-derive it. Keeps `memory/` a living, trustworthy asset.
 5. If the work was another try at a problem that already happened before, record
    it as an attempt under that problem: what changed, `Expected` (as it was stated
    before checking), what it was compared against, `Observed`, and the context.
-   Open a new problem only when it has happened at least twice.
+   Open a new problem when it has happened at least twice, or when a fix that was
+   expected to work did not hold.
 6. If a significant, hard-to-reverse decision was made, recommend writing an ADR.
 7. Keep all artifacts in English.

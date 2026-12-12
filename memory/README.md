@@ -59,8 +59,9 @@ making. Record those as one problem with its attempts, in `learnings.md`:
 
 Rules:
 
-- **Open a problem only when it repeats.** One occurrence is a plain learning; the
-  second time, it becomes a problem.
+- **Open a problem when it repeats, or when a fix you expected to work does not
+  hold.** A one-off fact is a plain learning. A failed fix is already an attempt,
+  so it opens the problem as Attempt 1.
 - **Write `Expected` before you check.** Make it checkable and state it against the
   current value ("p95 under 200 ms, today 340 ms"), or it predicts nothing.
 - **Read the attempts before trying again.** Do not repeat a refuted attempt

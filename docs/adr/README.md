@@ -3,6 +3,8 @@
 An ADR captures a single significant decision: the context that forced a choice, the
 choice made, and its consequences. ADRs are immutable once accepted — if a decision
 changes, write a new ADR that supersedes the old one rather than editing history.
+The one exception is `Observed outcome`, which is filled in later with the date
+and the evidence.
 
 ## When to write an ADR
 

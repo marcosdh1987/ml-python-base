@@ -20,7 +20,8 @@ Template for a new entry — newest first, directly below this comment.
 **Why it matters:** <the consequence — why the next person should care>
 **How to apply:** <what to do differently next time>
 
-Template for a problem you keep working on (open it the second time it happens):
+Template for a problem you keep working on (open it the second time it happens,
+or when a fix you expected to work does not hold):
 
 ## Problem: <root cause, not the symptom> — opened <YYYY-MM-DD>
 
