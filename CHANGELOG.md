@@ -5,18 +5,33 @@ All notable changes to this template are documented here. The format is based on
 [Semantic Versioning](https://semver.org/). Downstream projects adopt a release with
 `make template-sync REF=vX.Y.Z` (see `docs/template-sync.md`).
 
-## [Unreleased]
+## [2.3.0]
+
+`[template_sync].protocol` stays **2** and no platform path changed, so a
+protocol-2 consumer adopts this release with `make template-sync REF=v2.3.0`.
 
 ### Changed
+- **Project memory records attempts, not only conclusions** (ADR-0004). A problem
+  the team keeps working on is recorded as one problem with its attempts. Each
+  attempt states what changed, `Expected` (written before checking, against
+  today's value), what it was compared against, `Observed`, and the context.
+  Failed attempts are marked `Refuted` and kept instead of deleted. A problem
+  opens when it repeats, or when a fix expected to work does not hold. Based on
+  Yu et al., arXiv:2611.18856.
+- `retrospective` and `/retro` record attempts in that format.
+  `systematic_debugging` searches the memory for earlier attempts at step 1,
+  before any hypothesis, and records a fix that does not hold before trying the
+  next one.
+- The ADR template gains `Expected outcome` and `Observed outcome`. `/adr` fills
+  the first and leaves the second `Pending` until there is evidence.
 
-- Project memory records a recurring problem as a problem with attempts (ADR-0004).
-  Each attempt states what changed, `Expected` (written before checking), what it
-  was compared against, `Observed`, and the context. Failed attempts are marked
-  `Refuted` and kept instead of deleted. `retrospective`, `/retro` and
-  `systematic_debugging` follow the format, and the ADR template gains
-  `Expected outcome` and `Observed outcome`. Based on Yu et al.,
-  arXiv:2611.18856. The governed skills travel with `make template-sync`. The ADR
-  template, `/retro` and `memory/` do not: copy those changes by hand.
+### Migration
+- The governed skills (`.github/skills/`) travel with `make template-sync`.
+- The ADR template (`docs/adr/0000-template.md`), `/adr` and `/retro`
+  (`.claude/commands/`) and `memory/` are outside `governance_paths`: copy those
+  changes by hand, including the *Problems and attempts* section of
+  `memory/README.md` and the problem template in `memory/learnings.md`. Existing
+  memory entries need no change.
 
 ## [2.2.0]
 
