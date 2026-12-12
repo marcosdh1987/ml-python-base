@@ -44,7 +44,8 @@ We will record recurring problems as a **problem with attempts**:
   held in.
 - A failed attempt is marked `Refuted` and kept. Facts that turn out wrong are
   still corrected.
-- A problem is opened only the second time it happens.
+- A problem is opened the second time it happens, or when a fix that was expected
+  to work does not hold.
 - `retrospective` and `/retro` record attempts in this form. `systematic_debugging`
   reads a problem's earlier attempts before the first hypothesis, and records a fix
   that did not hold before trying the next one.
@@ -64,9 +65,9 @@ looking for repeated attempts in the memory.
   checking takes discipline. The format is optional for one-off facts.
 - `learnings.md` grows, because failed attempts stay. If it outgrows a single read,
   summarize per problem; do not drop attempts.
-- `memory/` is project-owned and `make template-sync` never touches it. Downstream
-  projects pick up the format through the governed skills, and can copy the
-  `memory/README.md` section by hand.
+- `make template-sync` carries only the governed skills. The ADR template and its
+  README, `/retro`, `/adr` and `memory/` are project-owned: downstream projects
+  copy those changes by hand.
 - The change is a practice. It has not been measured as an outcome in this template.
 
 ## Observed outcome

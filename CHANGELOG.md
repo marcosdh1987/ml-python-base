@@ -15,8 +15,8 @@ All notable changes to this template are documented here. The format is based on
   `Refuted` and kept instead of deleted. `retrospective`, `/retro` and
   `systematic_debugging` follow the format, and the ADR template gains
   `Expected outcome` and `Observed outcome`. Based on Yu et al.,
-  arXiv:2611.18856. The governed skills travel with `make template-sync`;
-  `memory/` is project-owned, so copy the `memory/README.md` section by hand.
+  arXiv:2611.18856. The governed skills travel with `make template-sync`. The ADR
+  template, `/retro` and `memory/` do not: copy those changes by hand.
 
 ## [2.2.0]
 
