@@ -23,7 +23,7 @@ make template-remote-setup
 Default values are defined in `Makefile`:
 
 - `TEMPLATE_REMOTE=template`
-- `TEMPLATE_REPO=git@github.com:xmartlabs/sdlc-ml-python-template.git`
+- `TEMPLATE_REPO=git@github.com:marcosdh1987/ml-python-base.git`
 - `TEMPLATE_BRANCH=main`
 
 Override them when needed:
@@ -31,6 +31,9 @@ Override them when needed:
 ```bash
 make template-remote-setup TEMPLATE_REPO=git@github.com:your-org/your-template.git TEMPLATE_BRANCH=main
 ```
+
+For an existing checkout, rerun `make template-remote-setup` to update an old
+`template` remote to the default URL. The target updates that remote in place.
 
 ## Preview Incoming Changes
 
