@@ -221,7 +221,21 @@ check:
 	@. $(VENV_DIR)/bin/activate && bandit -r src/ tests/ scripts/ -ll -q
 	@. $(VENV_DIR)/bin/activate && mypy src/ scripts/
 	@. $(VENV_DIR)/bin/activate && PYTHONPATH=${PWD}/src pytest tests/ --cov=src --cov-report=term-missing
+	@$(MAKE) --no-print-directory check-skill-tests
 	@echo "✅ Quality gate passed (read-only)."
+
+# The skills' own tests (.github/skills/*/tests): standard-library unittest,
+# outside pytest's testpaths. One discover per folder, so each runs as
+# <skill>.tests and the skills' test packages never clash.
+# -B: no __pycache__ under .github/skills, which check-sync would see as drift.
+check-skill-tests:
+	@if [ ! -d .venv ]; then make install; fi
+	@echo "🧪 Running the skills' own tests..."
+	@for d in .github/skills/*/tests; do \
+		[ -d "$$d" ] || continue; \
+		$(VENV_DIR)/bin/python -B -m unittest discover -s "$$d" -t .github/skills -q || exit 1; \
+	done
+	@echo "✅ Skill tests passed."
 
 # Static type checking only.
 typecheck:
@@ -531,4 +545,4 @@ clean:
 .DEFAULT_GOAL := help
 
 # Declare phony targets
-.PHONY: init install setup-hooks opencode opencode-doctor toolbelt-doctor clean help generate-requirements test test-unit test-integration format lint lint-fast fix fix-force check typecheck ci template-remote-setup template-sync-preview template-sync-merge template-sync-rebase setup-claude-skills setup-antigravity-skills setup-opencode-skills sync-agents render-adapters render-catalog route routing-eval routing-eval-live sync-skills check-sync check-docs-coverage purge-external-skills skill-level
+.PHONY: init install setup-hooks opencode opencode-doctor toolbelt-doctor clean help generate-requirements test test-unit test-integration format lint lint-fast fix fix-force check check-skill-tests typecheck ci template-remote-setup template-sync-preview template-sync-merge template-sync-rebase setup-claude-skills setup-antigravity-skills setup-opencode-skills sync-agents render-adapters render-catalog route routing-eval routing-eval-live sync-skills check-sync check-docs-coverage purge-external-skills skill-level
