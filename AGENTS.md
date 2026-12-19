@@ -73,8 +73,9 @@ Skills are projected into `.codex/skills/`; governed sources: `.github/skills/` 
 - verify the work before calling it done → `verify_changes`
 - review the finished diff → `requesting-code-review`
 
-**Internal primitives (12)** — composed by the entrypoints; invoke one directly only when the task is exactly that step:
+**Internal primitives (13)** — composed by the entrypoints; invoke one directly only when the task is exactly that step:
 
+- `address_review` — Act on a PR's review threads and turn each generalisable comment into a memory/ entry in the same PR
 - `create_domain_contract` — Define a typed use case or repository interface with clean-architecture boundaries
 - `executing-plans` — Execute a written plan in a separate session with review checkpoints (no subagents)
 - `finishing-a-development-branch` — Close a finished branch: verify tests, then present merge / PR / keep / discard options to the user
