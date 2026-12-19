@@ -5,6 +5,19 @@ All notable changes to this template are documented here. The format is based on
 [Semantic Versioning](https://semver.org/). Downstream projects adopt a release with
 `make template-sync REF=vX.Y.Z` (see `docs/template-sync.md`).
 
+## [Unreleased]
+
+### Added
+- **`address_review`**: run it on your own PR after a review. It reads every
+  open review thread, fixes or argues each one, and before closing a thread
+  asks whether the lesson would bite someone else. When it would, it writes a
+  `memory/learnings.md` or `memory/patterns.md` entry (or proposes an ADR) in
+  the same PR, so the reviewer checks the lesson together with the fix. Replies
+  are posted only after the author approves them. The skill is a bundle with a
+  standard-library helper (`scripts/threads.py`) and its own tests.
+- `make check-skill-tests` runs each bundled skill's tests
+  (`.github/skills/*/tests`), and `make check` calls it.
+
 ## [2.3.0]
 
 `[template_sync].protocol` stays **2** and no platform path changed, so a
