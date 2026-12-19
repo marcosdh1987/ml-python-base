@@ -9,6 +9,8 @@ All notable changes to this template are documented here. The format is based on
 
 ### Changed
 
+- Template synchronization defaults to `git@github.com:marcosdh1987/ml-python-base.git`;
+  rerun `make template-remote-setup` to update an existing template remote.
 - Project memory records a recurring problem as a problem with attempts (ADR-0004).
   Each attempt states what changed, `Expected` (written before checking), what it
   was compared against, `Observed`, and the context. Failed attempts are marked

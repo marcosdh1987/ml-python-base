@@ -17,7 +17,7 @@ Please include what you can:
 We aim to acknowledge a report within five working days and to agree a disclosure
 timeline with you before anything is made public.
 
-[advisories]: https://github.com/xmartlabs/sdlc-ml-python-template/security/advisories/new
+[advisories]: https://github.com/marcosdh1987/ml-python-base/security/advisories/new
 
 ## Scope
 
