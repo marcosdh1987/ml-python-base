@@ -5,18 +5,36 @@ All notable changes to this template are documented here. The format is based on
 [Semantic Versioning](https://semver.org/). Downstream projects adopt a release with
 `make template-sync REF=vX.Y.Z` (see `docs/template-sync.md`).
 
-## [Unreleased]
+## [2.4.0]
+
+`[template_sync].protocol` stays **2**, so a protocol-2 consumer adopts this
+release with `make template-sync REF=v2.4.0`. The skill travels with the sync;
+the one platform change, in the `Makefile`, needs the consumer's own reviewed
+PR (see *Migration* below).
 
 ### Added
 - **`address_review`**: run it on your own PR after a review. It reads every
   open review thread, fixes or argues each one, and before closing a thread
   asks whether the lesson would bite someone else. When it would, it writes a
   `memory/learnings.md` or `memory/patterns.md` entry (or proposes an ADR) in
-  the same PR, so the reviewer checks the lesson together with the fix. Replies
-  are posted only after the author approves them. The skill is a bundle with a
-  standard-library helper (`scripts/threads.py`) and its own tests.
-- `make check-skill-tests` runs each bundled skill's tests
-  (`.github/skills/*/tests`), and `make check` calls it.
+  the same PR, so the reviewer checks the lesson together with the fix. The
+  entries follow the attempt format of 2.3.0. Replies are posted only after the
+  author approves them; the skill never resolves threads, approves or merges.
+  Each reply carries a `<!-- address_review:v1 -->` marker, so a review-loop
+  measurement can count its use. It is a skill bundle
+  (`.github/skills/address_review/`) with a standard-library helper
+  (`scripts/threads.py`, no network) and its own tests.
+- `make check-skill-tests` runs each bundled skill's own tests
+  (`.github/skills/*/tests`, standard-library `unittest`, outside pytest's
+  `testpaths`), and `make check` calls it.
+
+### Migration (platform paths)
+The release tooling classifies the `Makefile` change as a platform change and
+recommends MAJOR. It is additive and backward compatible, so this release is
+minor, like 2.2.0. A consumer adopts it in its own reviewed PR:
+- `Makefile`: the `check-skill-tests` target, and the line in `check` that
+  calls it. Without them the skill still works; only its tests stay out of
+  `make check`.
 
 ## [2.3.0]
 
