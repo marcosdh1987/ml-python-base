@@ -20,17 +20,12 @@ Antigravity discovers workspace-native skills from:
 
 - @.agents/skills/
 
-The governed sources remain:
-
-- @.github/skills/
-- @.github/skills-external/
-
 Refresh the Antigravity-native layout with:
 
 - `make setup-antigravity-skills`
 - `make sync-skills`
 
-If an internal governed skill and an external synced skill share the same name, prefer the internal governed skill. When skills overlap in purpose, follow the **Routing rules** in the generated block below (bounded change → `brainstorm_quick` or straight to `plan_and_execute_feature`; new subsystem or design-impacting change → `brainstorming` when this project's harness level carries it). If unsure which applies, state the chosen skill and why in the run trace.
+When skills overlap in purpose, follow the **Routing rules** in the generated block below. If unsure which applies, state the chosen skill and why in the run trace.
 
 <!-- BEGIN GENERATED SKILLS (managed by skills_sync; do not edit) -->
 Skills are projected into `@.agents/skills/`; governed sources: `@.github/skills/` (internal, wins on name conflicts) and `@.github/skills-external/` (vendored). Full catalog (families, visibility, profiles): `@docs/generated/skills-catalog.md`.
@@ -76,6 +71,7 @@ Skills are projected into `@.agents/skills/`; governed sources: `@.github/skills
 - A failing test, traceback, or unexpected behavior → `systematic_debugging` before any edit; `test-driven-development` for the regression test.
 - Before declaring anything done → `verify_changes`. For a review of the finished diff → `requesting-code-review`.
 - Skip a skill only when the user asks for a tiny edit; say which skill was skipped and why.
+- Project docs are optional and read on demand, never up front. Open one only when it exists and the change touches its topic: functional behavior → `docs/PRODUCT.md`; UX, API, CLI or interface architecture → `docs/DESIGN.md`; authentication, permissions, data, secrets, MCP or external services → `docs/SECURITY.md`. Ignore one marked `Status: TEMPLATE`.
 
 **Small or self-hosted model:** Follow `LOCAL_AGENT.md`: one root cause or one increment per turn, one or few files per step, edit never rewrite, declare `Target file / Expected change / Validation` before editing, run the validation command, then stop. Drive the work with `plan_and_execute_feature` in `mode: local_model_32k`. Skills with an explicit small-context mode: `brainstorm_quick`, `plan_and_execute_feature`, `systematic_debugging`, `verify_changes`.
 

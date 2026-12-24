@@ -4,7 +4,7 @@ Use this repository-level structure as the canonical source of instructions.
 
 ## Level 1 — Governance
 
-Always read and apply these files before generating code or plans:
+Read and apply these files before planning or writing any non-trivial change:
 
 - `.github/architecture.md`
 - `.github/standards.md`
@@ -107,6 +107,7 @@ Skills are projected into `.opencode/skills/`; governed sources: `.github/skills
 - A failing test, traceback, or unexpected behavior → `systematic_debugging` before any edit; `test-driven-development` for the regression test.
 - Before declaring anything done → `verify_changes`. For a review of the finished diff → `requesting-code-review`.
 - Skip a skill only when the user asks for a tiny edit; say which skill was skipped and why.
+- Project docs are optional and read on demand, never up front. Open one only when it exists and the change touches its topic: functional behavior → `docs/PRODUCT.md`; UX, API, CLI or interface architecture → `docs/DESIGN.md`; authentication, permissions, data, secrets, MCP or external services → `docs/SECURITY.md`. Ignore one marked `Status: TEMPLATE`.
 
 **Small or self-hosted model:** Follow `LOCAL_AGENT.md`: one root cause or one increment per turn, one or few files per step, edit never rewrite, declare `Target file / Expected change / Validation` before editing, run the validation command, then stop. Drive the work with `plan_and_execute_feature` in `mode: local_model_32k`. Skills with an explicit small-context mode: `brainstorm_quick`, `plan_and_execute_feature`, `systematic_debugging`, `verify_changes`.
 
@@ -124,7 +125,7 @@ Refresh with `make sync-skills`; `make check-sync` verifies it is current.
 Prefer system-enforced quality over model-only behavior:
 
 - Automation policy: `.github/automation.md`
-- Quality gate sequence: `make format` → `make fix` → `make lint` → `make test`
+- Fix locally with `make format` → `make fix`; the read-only gate is `make check`
 
 Check `Makefile` before suggesting commands.
 

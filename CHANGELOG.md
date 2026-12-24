@@ -5,6 +5,39 @@ All notable changes to this template are documented here. The format is based on
 [Semantic Versioning](https://semver.org/). Downstream projects adopt a release with
 `make template-sync REF=vX.Y.Z` (see `docs/template-sync.md`).
 
+## [Unreleased]
+
+Candidate for **2.5.0**. `[template_sync].protocol` stays **2**. Decision record:
+`docs/adr/0005-declare-functional-checks-in-markdown-and-report-a-status.md`.
+
+### Added
+- **Optional project documents**: `docs/PRODUCT.md`, `docs/DESIGN.md`,
+  `docs/SECURITY.md` and `docs/VERIFICATION.md`, as short templates. One routing rule in
+  `adapters/registry.toml` tells every tool when to open the first three. They are
+  never loaded up front, and agents skip one still marked `Status: TEMPLATE`.
+- `docs/functional-verification.md`: how to declare functional checks, with patterns
+  for a Python library, CLI, API, UI, ML pipeline, LLM agent and MCP server.
+
+### Changed
+- **`verify_changes`** exercises the changed behavior as well as the gate, and defines
+  one completion report. Each check gets `PASS`, `FAIL`, `NOT_RUN`, `BLOCKED` or
+  `NOT_APPLICABLE`; the verdict is not `PASS` while a required check did not run. Tiny
+  changes and `local_model_32k` use a three-line form. A runner can ask for the same
+  report as JSON. `/verify` and `.github/sdlc.md` now point here.
+- `plan_and_execute_feature`: a low-risk, one-step change needs a one-to-three sentence
+  plan, not phase reports, a backlog and a skills map.
+- The adapters ask for the governance files before *non-trivial* changes, as
+  `.github/architecture.md` already did, and drop prose that repeated the generated
+  skills block. `OPENCODE.md` and `.github/orchestration.md` name `make check` as the
+  gate instead of an older `format → fix → lint → test` sequence.
+
+### Migration
+- `make template-sync` brings the skills and governance changes. The routing rule is in
+  `adapters/registry.toml`, a platform path: copy that one line in your own reviewed PR,
+  then run `make sync-skills`.
+- The project documents do not travel with `make template-sync`. Copy the ones you want.
+  A full merge conflicts with a project file of the same name; keep the project's.
+
 ## [2.4.1]
 
 `[template_sync].protocol` stays **2** and no governance path changed, so

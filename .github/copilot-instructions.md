@@ -28,18 +28,11 @@ Use the following 4-level structure as the single source of truth:
 - `.github/standards.md`
 - `.github/domain-boundaries.md`
 
-Always read and apply these files before generating code or plans.
+Read and apply these files before planning or writing any non-trivial change.
 
 ## Level 2 — Operational Skills
 
-Internal governed skills are the source of truth:
-
-- `.github/skills/` (internal curated)
-- `.github/skills-external/` (synced external/vendor)
-
-Prefer internal curated skills when both define overlapping capabilities.
-
-Claude Code has a generated native view at `.claude/skills/`, Antigravity has a generated native view at `.agents/skills/`, and OpenCode has a generated native view at `.opencode/skills/`. All three are refreshed with `make sync-skills`; each can also be refreshed individually with `make setup-claude-skills`, `make setup-antigravity-skills`, or `make setup-opencode-skills`. Copilot should continue to use `.github/skills/` and `.github/skills-external/` as inline instruction references.
+Copilot has no native skill view: read the skill files below as inline instructions.
 
 <!-- BEGIN GENERATED SKILLS (managed by skills_sync; do not edit) -->
 Read skills from `.github/skills/` (internal, wins on name conflicts) and `.github/skills-external/` (vendored). Full catalog (families, visibility, profiles): `docs/generated/skills-catalog.md`.
@@ -85,6 +78,7 @@ Read skills from `.github/skills/` (internal, wins on name conflicts) and `.gith
 - A failing test, traceback, or unexpected behavior → `systematic_debugging` before any edit; `test-driven-development` for the regression test.
 - Before declaring anything done → `verify_changes`. For a review of the finished diff → `requesting-code-review`.
 - Skip a skill only when the user asks for a tiny edit; say which skill was skipped and why.
+- Project docs are optional and read on demand, never up front. Open one only when it exists and the change touches its topic: functional behavior → `docs/PRODUCT.md`; UX, API, CLI or interface architecture → `docs/DESIGN.md`; authentication, permissions, data, secrets, MCP or external services → `docs/SECURITY.md`. Ignore one marked `Status: TEMPLATE`.
 
 **Small or self-hosted model:** Follow `LOCAL_AGENT.md`: one root cause or one increment per turn, one or few files per step, edit never rewrite, declare `Target file / Expected change / Validation` before editing, run the validation command, then stop. Drive the work with `plan_and_execute_feature` in `mode: local_model_32k`. Skills with an explicit small-context mode: `brainstorm_quick`, `plan_and_execute_feature`, `systematic_debugging`, `verify_changes`.
 

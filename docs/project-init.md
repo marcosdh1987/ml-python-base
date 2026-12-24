@@ -62,6 +62,10 @@ any virtual environment exists. Steps:
 
 - Review the diff and commit the initialization as a single commit.
 - Point `origin` at your new project's repository.
+- Fill in the optional project documents that earn their place: `docs/PRODUCT.md`,
+  `docs/DESIGN.md`, `docs/SECURITY.md` and `docs/VERIFICATION.md`. Remove the
+  `Status: TEMPLATE` line from each one you complete, and delete the ones you do not
+  need. `docs/VERIFICATION.md` usually pays off first.
 - To develop against a self-hosted model on your own Mac instead of a cloud
   model, set it up once with `docs/local-model-mac-setup.md` (LM Studio ->
   local LiteLLM -> `make opencode`, plus the environment-variable contract).

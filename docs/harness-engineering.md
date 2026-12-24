@@ -34,6 +34,12 @@ agents must respect before generating any code or plan.
 | `.github/standards.md` | Coding conventions, naming rules, quality bar |
 | `.github/domain-boundaries.md` | Bounded contexts and inter-module rules |
 
+**Project context, on demand.** What the product is for, how its interfaces behave and
+where its trust boundaries are belong to each project, not to governance. They live in
+the optional `docs/PRODUCT.md`, `docs/DESIGN.md` and `docs/SECURITY.md`. One routing
+rule in `adapters/registry.toml` tells every tool when to open each; no adapter loads
+them up front and `make template-sync` never touches them (ADR-0005).
+
 ### Level 2 — Operational Skills (reusable, composable)
 
 Governed, tool-agnostic workflow recipes that agents invoke for recurring tasks (create a

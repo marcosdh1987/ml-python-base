@@ -34,6 +34,17 @@ or when a fix you expected to work does not hold):
 - **Context:** <model, dataset, environment, version>
 -->
 
+## Tests in this template also run in every project created from it — 2026-12-24
+
+`make init` keeps `tests/` and ends in `make ci`, so a test tied to this repository's
+own state fails downstream. At v2.4.1 a project created at the default `minimal` level
+fails 11 inherited tests that assume the `full` catalog or this repository's name.
+
+**Why it matters:** the template's own gate stays green; only downstream sees it.
+**How to apply:** tie a test on a project-owned file to a template marker
+(`Status: TEMPLATE`) and skip when it is gone. Try the change in a project created
+with `scripts/init_project.py --level minimal`.
+
 ## A commit-msg hook sees more than the final message — 2026-11-19
 
 Git runs the `commit-msg` hook on the raw message file and cleans it afterwards.

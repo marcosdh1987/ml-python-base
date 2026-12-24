@@ -4,7 +4,7 @@ Use this repository-level structure as the canonical source of instructions.
 
 ## Governance
 
-Always read and apply these files before generating code or plans:
+Read and apply these files before planning or writing any non-trivial change:
 
 - `.github/architecture.md`
 - `.github/standards.md`
@@ -90,28 +90,6 @@ architecture choice does.
 
 ## Native Skills
 
-Claude Code discovers internal and synced external skills from:
-
-- `.claude/skills/`
-
-Generate or refresh that native layout with:
-
-- `make setup-claude-skills`
-
-The governed internal source of truth remains:
-
-- `.github/skills/`
-
-External synced/vendor skills remain in:
-
-- `.github/skills-external/`
-
-Antigravity uses a separate generated native workspace mirror at:
-
-- `.agents/skills/`
-
-If overlap exists, prefer `.github/skills/` over `.github/skills-external/`.
-
 <!-- BEGIN GENERATED SKILLS (managed by skills_sync; do not edit) -->
 Skills are projected into `.claude/skills/`; governed sources: `.github/skills/` (internal, wins on name conflicts) and `.github/skills-external/` (vendored). Full catalog (families, visibility, profiles): `docs/generated/skills-catalog.md`.
 
@@ -156,6 +134,7 @@ Skills are projected into `.claude/skills/`; governed sources: `.github/skills/`
 - A failing test, traceback, or unexpected behavior → `systematic_debugging` before any edit; `test-driven-development` for the regression test.
 - Before declaring anything done → `verify_changes`. For a review of the finished diff → `requesting-code-review`.
 - Skip a skill only when the user asks for a tiny edit; say which skill was skipped and why.
+- Project docs are optional and read on demand, never up front. Open one only when it exists and the change touches its topic: functional behavior → `docs/PRODUCT.md`; UX, API, CLI or interface architecture → `docs/DESIGN.md`; authentication, permissions, data, secrets, MCP or external services → `docs/SECURITY.md`. Ignore one marked `Status: TEMPLATE`.
 
 **Small or self-hosted model:** Follow `LOCAL_AGENT.md`: one root cause or one increment per turn, one or few files per step, edit never rewrite, declare `Target file / Expected change / Validation` before editing, run the validation command, then stop. Drive the work with `plan_and_execute_feature` in `mode: local_model_32k`. Skills with an explicit small-context mode: `brainstorm_quick`, `plan_and_execute_feature`, `systematic_debugging`, `verify_changes`.
 

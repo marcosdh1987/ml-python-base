@@ -307,6 +307,16 @@ Documentation template:
 
 - `docs/implementation-template.md` (use it when implementing and testing new changes)
 
+Optional project documents (short templates; agents open one only when a change
+touches its topic, and skip it until you fill it in):
+
+- `docs/PRODUCT.md` — problem, users, principles, goals and non-goals
+- `docs/DESIGN.md` — interface and consistency decisions for UI, API, CLI or pipelines
+- `docs/SECURITY.md` — assets, trust boundaries, threat model, agent permissions
+  (to report a vulnerability, use the root `SECURITY.md`)
+- `docs/VERIFICATION.md` — how to show the product works, beyond `make check`; patterns
+  per project type in [docs/functional-verification.md](docs/functional-verification.md)
+
 Self-hosted / local-model mode (`local_model_32k`):
 
 - To develop with small self-hosted models (Qwen 3.x / 3.6, 27B-35B @ 32k), the recommended
