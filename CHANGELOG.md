@@ -7,18 +7,72 @@ All notable changes to this template are documented here. The format is based on
 
 ## [Unreleased]
 
-### Changed
+### Fixed
+- The template remote points at this repository again. `TEMPLATE_REPO` in the
+  `Makefile`, the docs, the security advisory link and the release tooling's
+  fallback slug used `xmartlabs/sdlc-ml-python-template`; they now use
+  `marcosdh1987/ml-python-base`.
+- `make init` also preserves HTTPS template URLs, not only SSH ones, under the
+  current and the former repository name.
 
-- Template synchronization defaults to `git@github.com:marcosdh1987/ml-python-base.git`;
-  rerun `make template-remote-setup` to update an existing template remote.
-- Project memory records a recurring problem as a problem with attempts (ADR-0004).
-  Each attempt states what changed, `Expected` (written before checking), what it
-  was compared against, `Observed`, and the context. Failed attempts are marked
-  `Refuted` and kept instead of deleted. `retrospective`, `/retro` and
-  `systematic_debugging` follow the format, and the ADR template gains
-  `Expected outcome` and `Observed outcome`. Based on Yu et al.,
-  arXiv:2611.18856. The governed skills travel with `make template-sync`. The ADR
-  template, `/retro` and `memory/` do not: copy those changes by hand.
+## [2.4.0]
+
+`[template_sync].protocol` stays **2**, so a protocol-2 consumer adopts this
+release with `make template-sync REF=v2.4.0`. The skill travels with the sync;
+the one platform change, in the `Makefile`, needs the consumer's own reviewed
+PR (see *Migration* below).
+
+### Added
+- **`address_review`**: run it on your own PR after a review. It reads every
+  open review thread, fixes or argues each one, and before closing a thread
+  asks whether the lesson would bite someone else. When it would, it writes a
+  `memory/learnings.md` or `memory/patterns.md` entry (or proposes an ADR) in
+  the same PR, so the reviewer checks the lesson together with the fix. The
+  entries follow the attempt format of 2.3.0. Replies are posted only after the
+  author approves them; the skill never resolves threads, approves or merges.
+  Each reply carries a `<!-- address_review:v1 -->` marker, so a review-loop
+  measurement can count its use. It is a skill bundle
+  (`.github/skills/address_review/`) with a standard-library helper
+  (`scripts/threads.py`, no network) and its own tests.
+- `make check-skill-tests` runs each bundled skill's own tests
+  (`.github/skills/*/tests`, standard-library `unittest`, outside pytest's
+  `testpaths`), and `make check` calls it.
+
+### Migration (platform paths)
+The release tooling classifies the `Makefile` change as a platform change and
+recommends MAJOR. It is additive and backward compatible, so this release is
+minor, like 2.2.0. A consumer adopts it in its own reviewed PR:
+- `Makefile`: the `check-skill-tests` target, and the line in `check` that
+  calls it. Without them the skill still works; only its tests stay out of
+  `make check`.
+
+## [2.3.0]
+
+`[template_sync].protocol` stays **2** and no platform path changed, so a
+protocol-2 consumer adopts this release with `make template-sync REF=v2.3.0`.
+
+### Changed
+- **Project memory records attempts, not only conclusions** (ADR-0004). A problem
+  the team keeps working on is recorded as one problem with its attempts. Each
+  attempt states what changed, `Expected` (written before checking, against
+  today's value), what it was compared against, `Observed`, and the context.
+  Failed attempts are marked `Refuted` and kept instead of deleted. A problem
+  opens when it repeats, or when a fix expected to work does not hold. Based on
+  Yu et al., arXiv:2611.18856.
+- `retrospective` and `/retro` record attempts in that format.
+  `systematic_debugging` searches the memory for earlier attempts at step 1,
+  before any hypothesis, and records a fix that does not hold before trying the
+  next one.
+- The ADR template gains `Expected outcome` and `Observed outcome`. `/adr` fills
+  the first and leaves the second `Pending` until there is evidence.
+
+### Migration
+- The governed skills (`.github/skills/`) travel with `make template-sync`.
+- The ADR template (`docs/adr/0000-template.md`), `/adr` and `/retro`
+  (`.claude/commands/`) and `memory/` are outside `governance_paths`: copy those
+  changes by hand, including the *Problems and attempts* section of
+  `memory/README.md` and the problem template in `memory/learnings.md`. Existing
+  memory entries need no change.
 
 ## [2.2.0]
 
