@@ -51,7 +51,7 @@ SCHEMA_PATH = REPO_ROOT / "schemas" / "harness-release-v1.schema.json"
 # Fallback only. `repository()` prefers the env override, then the real `origin`
 # remote, so a fork or a downstream project stamps its OWN slug into release
 # manifests instead of inheriting the template author's.
-DEFAULT_REPOSITORY = "xmartlabs/sdlc-ml-python-template"
+DEFAULT_REPOSITORY = "marcosdh1987/ml-python-base"
 REPOSITORY_ENV_VAR = "HARNESS_RELEASE_REPOSITORY"
 
 # Exit codes mirror the harness lifecycle contract (plan §9.1).

@@ -23,7 +23,7 @@ export ENVIRONMENT=localhost
 VENV_DIR ?= .venv
 KERNEL_NAME=ai-kernel
 TEMPLATE_REMOTE ?= template
-TEMPLATE_REPO ?= git@github.com:xmartlabs/sdlc-ml-python-template.git
+TEMPLATE_REPO ?= git@github.com:marcosdh1987/ml-python-base.git
 TEMPLATE_BRANCH ?= main
 
 # Declarative skills/adapters sync engine (replaces inline bash projection).

@@ -940,4 +940,4 @@ def test_repository_prefers_env_override(monkeypatch) -> None:
 def test_repository_falls_back_when_no_remote(monkeypatch, tmp_path: Path) -> None:
     """A repo with no `origin` must still stamp a slug, not crash or emit empty."""
     monkeypatch.delenv(hr.REPOSITORY_ENV_VAR, raising=False)
-    assert hr.repository(tmp_path) == hr.DEFAULT_REPOSITORY
+    assert hr.repository(tmp_path) == "marcosdh1987/ml-python-base"

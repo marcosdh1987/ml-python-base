@@ -12,9 +12,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "scripts/init_project.py"
 
-TEMPLATE_REPO_LINE = (
-    "TEMPLATE_REPO ?= git@github.com:xmartlabs/sdlc-ml-python-template.git\n"
-)
+TEMPLATE_REPO_LINE = "TEMPLATE_REPO ?= git@github.com:marcosdh1987/ml-python-base.git\n"
 
 
 def _load_script() -> ModuleType:
@@ -26,6 +24,18 @@ def _load_script() -> ModuleType:
 
 
 init_project = _load_script()
+
+
+def test_template_remote_setup_defaults_to_this_repository() -> None:
+    result = subprocess.run(
+        ["make", "-n", "template-remote-setup"],
+        cwd=REPO_ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "git@github.com:marcosdh1987/ml-python-base.git" in result.stdout
+    assert "xmartlabs/sdlc-ml-python-template" not in result.stdout
 
 
 def _git(root: Path, *args: str) -> None:
@@ -202,10 +212,12 @@ def test_rewrite_text_preserves_upstream_lines() -> None:
     "url",
     [
         "git@github.com:xmartlabs/sdlc-ml-python-template.git",
-        "git@github.com:marcosdh1987/ml-python-base.git",  # former name
+        "git@github.com:marcosdh1987/ml-python-base.git",
+        "https://github.com/marcosdh1987/ml-python-base",
+        "https://github.com/marcosdh1987/ml-python-base.git",
     ],
 )
-def test_both_upstream_names_are_preserved(url: str) -> None:
+def test_upstream_urls_are_preserved(url: str) -> None:
     line = f"TEMPLATE_REPO ?= {url}  # ml_python_base\n"
     text, _replaced, skipped = init_project.rewrite_text(line, "demo", "demo")
     assert text == line

@@ -50,8 +50,8 @@ any virtual environment exists. Steps:
 - Rewrites `ml_python_base` / `ml-python-base` across an explicit allowlist
   (`pyproject.toml`, `Makefile`, `adapters/registry.toml`, docs, agents
   README, notebook kernel name, devcontainer name, and all Python sources).
-- **Preserves every line containing the upstream template URL**
-  (`git@github.com:...sdlc-ml-python-template.git`, or the former `...ml-python-base.git`): `TEMPLATE_REPO` in the `Makefile`
+- **Preserves every line containing the upstream template URL** (SSH or HTTPS,
+  including legacy template URLs): `TEMPLATE_REPO` in the `Makefile`
   and the example in `docs/template-sync.md` must keep pointing at the
   template or `make template-sync-merge` breaks.
 - Creates `.env` from `.env.example` if absent. Review it afterwards — model
