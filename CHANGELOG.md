@@ -5,7 +5,11 @@ All notable changes to this template are documented here. The format is based on
 [Semantic Versioning](https://semver.org/). Downstream projects adopt a release with
 `make template-sync REF=vX.Y.Z` (see `docs/template-sync.md`).
 
-## [Unreleased]
+## [2.4.1]
+
+`[template_sync].protocol` stays **2** and no governance path changed, so
+`make template-sync REF=v2.4.1` brings no new rules or skills. The fix is in the
+platform paths (see *Migration* below).
 
 ### Fixed
 - The template remote points at this repository again. `TEMPLATE_REPO` in the
@@ -14,6 +18,15 @@ All notable changes to this template are documented here. The format is based on
   `marcosdh1987/ml-python-base`.
 - `make init` also preserves HTTPS template URLs, not only SSH ones, under the
   current and the former repository name.
+
+### Migration (platform paths)
+The release tooling classifies the `Makefile` and `scripts/init_project.py`
+changes as platform changes and recommends MAJOR. They correct a default and stay
+compatible, so this release is a patch. A consumer adopts them in its own
+reviewed PR:
+- `Makefile`: the `TEMPLATE_REPO` default. Then run `make template-remote-setup`
+  to update an existing `template` remote in place.
+- `scripts/init_project.py`: the wider template URL pattern.
 
 ## [2.4.0]
 
