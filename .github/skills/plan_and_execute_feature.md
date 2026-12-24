@@ -53,7 +53,8 @@ Deliver a feature through explicit orchestration phases with architecture-safe e
 
 **Scale to the task.** In any mode, a low-risk, reversible change that is one verifiable step
 inside one module needs a one-to-three sentence plan (files, change, verification command) in
-place of Phases 1-3, and no phase report, backlog or skills map. Validation always runs.
+place of Phases 1-3, and no phase report, backlog or skills map. The adapter's working loop
+checkpoints and Phase 5 apply in every mode.
 
 ## Required Input
 

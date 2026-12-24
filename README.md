@@ -179,7 +179,7 @@ make lint
 make check
 
 # 5. Full CI pipeline — read-only, never mutates the tree
-#    (= make check + make check-sync + make check-docs-coverage)
+#    (= make check + make check-sync + make check-derived-projects + make check-docs-coverage)
 make ci
 ```
 
@@ -373,7 +373,7 @@ assessments of AI-assisted coding skill (and what a template can/can't influence
 | `make check-sync` | Fail if any generated skill/agent/catalog artifact is stale |
 | `make check-docs-coverage` | Fail if `src/`/`tests/` changed without a `docs/` update |
 | `make typecheck` | Static type checking only (mypy) |
-| `make ci` | Full read-only pipeline: `check` + `check-sync` + `check-docs-coverage` |
+| `make ci` | Full read-only pipeline: `check` + `check-sync` + `check-derived-projects` + `check-docs-coverage` |
 | `make toolbelt-doctor` | Check expected CLIs and configured local service endpoints |
 | `make setup-claude-skills` | Generate `.claude/skills` native symlinks from governed skills |
 | `make setup-antigravity-skills` | Generate `.agents/skills` native Antigravity mirror from governed skills |

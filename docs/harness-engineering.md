@@ -36,9 +36,12 @@ agents must respect before generating any code or plan.
 
 **Project context, on demand.** What the product is for, how its interfaces behave and
 where its trust boundaries are belong to each project, not to governance. They live in
-the optional `docs/PRODUCT.md`, `docs/DESIGN.md` and `docs/SECURITY.md`. One routing
-rule in `adapters/registry.toml` tells every tool when to open each; no adapter loads
-them up front and `make template-sync` never touches them (ADR-0005).
+the optional `docs/PRODUCT.md`, `docs/DESIGN.md` and `docs/SECURITY.md`, with the
+functional checks in `docs/VERIFICATION.md`. Every adapter opens its generated region with
+two **working loop checkpoints**: which document to open before the first edit, and which
+scenarios to run before calling the work done. The text has one source,
+`adapters/templates/_skills_block.j2`, so `make template-sync` delivers it. No adapter
+loads the documents up front, and the sync never touches them (ADR-0005).
 
 ### Level 2 — Operational Skills (reusable, composable)
 
@@ -64,7 +67,7 @@ CI and local quality gates that replace model-only behavior with hard checks.
 | `.github/automation.md` | Policy for what automation enforces and when |
 
 Local gate: `make format` → `make fix` → `make check`.
-CI gate: `make ci` = `make check` + `make check-sync` (read-only, never fixes).
+CI gate: `make ci` = `make check` + `make check-sync` + `make check-derived-projects` + `make check-docs-coverage` (read-only, never fixes).
 
 ### Level 4 — Orchestration (complex task governance)
 

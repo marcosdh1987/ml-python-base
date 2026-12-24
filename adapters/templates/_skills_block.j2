@@ -1,5 +1,15 @@
 {% if tool.has_native_view %}{% set intro = "Skills are projected into `" ~ ref ~ tool.native_skills_dir ~ "/`; governed sources: `" ~ ref ~ ".github/skills/` (internal, wins on name conflicts) and `" ~ ref ~ ".github/skills-external/` (vendored)." %}{% else %}{% set intro = "Read skills from `" ~ ref ~ ".github/skills/` (internal, wins on name conflicts) and `" ~ ref ~ ".github/skills-external/` (vendored)." %}{% endif %}
 {% set covered = intents | map(attribute="skill") | list %}
+**Working loop checkpoints** — for any change someone can observe; skip them for a typo, a comment or a pure refactor:
+
+1. **Ground, before the first edit.** Open the project document for what you are about to change:
+   - a feature, rule, output or default → `docs/PRODUCT.md`
+   - how people or programs use it (UI, API, CLI) → `docs/DESIGN.md`
+   - permissions, data, secrets or external services → `docs/SECURITY.md`
+2. **Verify, before saying it is done.** Open `docs/VERIFICATION.md`, run each scenario that covers the change, and report each one with its status. One you could not run is `BLOCKED` or `NOT_RUN`, with the reason; a green gate does not replace it.
+
+Skip a document that is missing or still marked `Status: TEMPLATE`. This lists the active ones: `grep -L "Status: TEMPLATE" docs/PRODUCT.md docs/DESIGN.md docs/SECURITY.md docs/VERIFICATION.md`
+
 {{ intro }}{% if catalog_path %} Full catalog (families, visibility, profiles): `{{ ref }}{{ catalog_path }}`.{% endif %}
 
 

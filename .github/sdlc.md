@@ -30,7 +30,7 @@ gate is green.
    `tests/` change without a matching `docs/` update; the `document` phase satisfies
    it deliberately.
 5. **CI is read-only.** Use `make fix` / `make format` locally; CI only verifies
-   (`make ci` = `make check` + `make check-sync`). See `.github/automation.md`.
+   (`make ci`). See `.github/automation.md`.
 
 ## Operating discipline for agents
 

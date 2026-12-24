@@ -38,15 +38,15 @@ Two cases need care:
   A scenario that needs the real service says so under *Needs*, and is `BLOCKED`
   until someone authorizes it.
 
-## Example: a CLI scenario
+## Example: an API scenario
 
 ```markdown
-### Count words from stdin
+### Cancel a booking
 
-- **Covers:** `textstats` counting rules
-- **Command:** `printf 'alpha beta' | uv run textstats words`
-- **Expected:** stdout is `2`, exit code 0
-- **Evidence:** the output and the exit code
+- **Covers:** booking cancellation and its refund rule
+- **Command:** `make verify-cancel` (starts the local server, cancels booking `B-102`)
+- **Expected:** status `200`, body field `state` is `cancelled`; a second call gives `409`
+- **Evidence:** both status lines and the `state` field
 - **Needs:** nothing
 ```
 
@@ -67,8 +67,8 @@ with one fenced `json` block. Nothing is written to the repository.
 ```json
 {
   "schema": "verification-report/v1",
-  "objective": "Add the `unique` subcommand",
-  "changes": ["src/textstats/cli.py", "tests/test_cli.py"],
+  "objective": "Let a guest cancel a booking",
+  "changes": ["src/bookings/api.py", "tests/test_cancel.py"],
   "checks": [
     {
       "name": "quality gate",
@@ -79,30 +79,31 @@ with one fenced `json` block. Nothing is written to the repository.
   ],
   "functional": [
     {
-      "name": "unique ignores case",
-      "command": "printf 'Cat cat dog' | uv run textstats unique",
+      "name": "cancel a booking",
+      "command": "make verify-cancel",
       "status": "PASS",
-      "evidence": "stdout 2, exit 0"
+      "evidence": "200 state=cancelled, then 409"
     },
     {
-      "name": "read from a remote sample",
-      "command": "uv run textstats words --url $SAMPLE_URL",
+      "name": "refund reaches the payment provider",
+      "command": "make verify-refund",
       "status": "BLOCKED",
-      "evidence": "SAMPLE_URL is not set"
+      "evidence": "needs a sandbox account that finance has to approve"
     }
   ],
-  "risks": ["remote input was not exercised"],
+  "risks": ["the refund call was only tested against a stub"],
   "verdict": "BLOCKED"
 }
 ```
 
-The verdict is `BLOCKED` although two of three entries passed: a required check did
-not run. The block repeats what the agent claims. To know whether it is true, a
-runner re-runs the commands.
+The code may be finished, and the report says so. The verdict is still `BLOCKED`,
+because a required check did not run and the green gate says nothing about it. The block
+repeats what the agent claims. To know whether it is true, a runner re-runs the commands.
 
 ## How this is tested
 
 `tests/governance/test_context_docs_and_verification.py` checks that the skill defines
-every status and report field, that the example above follows the contract, that each
-adapter routes the project docs without importing them, and that `make template-sync`
-cannot overwrite them.
+every status, opens with its two rules and keeps the four answers apart; that the example
+above follows the contract; that each adapter carries the checkpoints once without
+importing the documents; and that `make template-sync` cannot overwrite them. These tests
+cover the text of the instructions. Whether a model follows them is measured separately.

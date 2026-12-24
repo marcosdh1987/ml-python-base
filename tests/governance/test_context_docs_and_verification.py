@@ -26,15 +26,14 @@ MAX_TEMPLATE_BYTES = 2500
 SKILL = REPO_ROOT / ".github/skills/verify_changes.md"
 GUIDE = REPO_ROOT / "docs/functional-verification.md"
 STATUSES = {"PASS", "FAIL", "NOT_RUN", "BLOCKED", "NOT_APPLICABLE"}
-REPORT_FIELDS = (
-    "Objective",
-    "Changes made",
-    "Checks executed",
-    "Functional behavior verified",
-    "Evidence",
-    "Remaining risks",
-    "Final verdict",
+REPORT_ANSWERS = (
+    "Implementation status",
+    "Technical quality gates",
+    "Functional verification",
+    "Overall verdict",
 )
+CHECKPOINTS_TITLE = "**Working loop checkpoints**"
+MAX_CHECKPOINTS_BYTES = 1000  # loaded in every session by every tool
 
 
 def generated_region(text: str) -> str:
@@ -55,21 +54,34 @@ def expected_verdict(statuses: list[str]) -> str:
     return "PASS"
 
 
-@pytest.mark.parametrize("doc", ROUTED_DOCS)
-def test_each_context_doc_is_routed_by_exactly_one_rule(doc: str) -> None:
-    rules = [r for r in REGISTRY.catalog.routing_rules if doc in r]
-    assert len(rules) == 1, f"{doc} must be routed by one registry rule"
+def checkpoints(text: str) -> str:
+    """The checkpoints block of an adapter: from its title to the skills intro."""
+    region = generated_region(text).strip()
+    assert region.startswith(CHECKPOINTS_TITLE), "the checkpoints must come first"
+    return region.split("**Start here")[0].rsplit("\n\n", 2)[0]
 
 
 @pytest.mark.parametrize("tool", REGISTRY.tools, ids=lambda t: t.id)
-def test_adapters_route_context_docs_without_loading_them(tool) -> None:
+def test_adapters_open_with_the_checkpoints_and_load_no_document(tool) -> None:
     text = (REPO_ROOT / tool.adapter_file).read_text(encoding="utf-8")
-    region = generated_region(text)
+    block = checkpoints(text)
+    ground, verify = block.split("2. **Verify")
     for doc in ROUTED_DOCS:
-        assert doc in region, f"{tool.adapter_file} does not route {doc}"
+        assert f"→ `{doc}`" in ground, f"{tool.adapter_file} does not route {doc}"
+    assert "Open `docs/VERIFICATION.md`" in verify
+    assert TEMPLATE_MARKER in block, "agents must know when to skip a document"
+    assert len(block.encode("utf-8")) <= MAX_CHECKPOINTS_BYTES
     for doc in OPTIONAL_DOCS:
         # `@path` is an eager import in Claude Code and Antigravity.
         assert f"@{doc}" not in text, f"{tool.adapter_file} loads {doc} eagerly"
+
+
+def test_checkpoints_travel_with_a_governance_sync() -> None:
+    """They live in a governance path, so an existing project receives them."""
+    source = "adapters/templates/_skills_block.j2"
+    assert CHECKPOINTS_TITLE in (REPO_ROOT / source).read_text(encoding="utf-8")
+    paths = REGISTRY.template_sync.governance_paths
+    assert any(source.startswith(f"{path}/") for path in paths)
 
 
 def test_template_sync_never_overwrites_project_owned_docs() -> None:
@@ -98,11 +110,22 @@ def test_verify_changes_defines_the_completion_report() -> None:
     text = SKILL.read_text(encoding="utf-8")
     for status in STATUSES:
         assert f"`{status}`" in text, f"verify_changes does not define {status}"
-    for field in REPORT_FIELDS:
-        assert f"**{field}**" in text, f"completion report lacks '{field}'"
+    for answer in REPORT_ANSWERS:
+        assert f"- **{answer}** — " in text, f"completion report lacks '{answer}'"
+
+
+def test_verify_changes_opens_with_the_rules_a_partial_read_must_catch() -> None:
+    """An agent may read only the first lines, or grep the numbered ones."""
+    _, frontmatter, body = SKILL.read_text(encoding="utf-8").split("---\n", 2)
+    assert "docs/VERIFICATION.md" in frontmatter
+    first, second = [line for line in body.splitlines()[:6] if re.match(r"\d\. ", line)]
+    assert "`docs/VERIFICATION.md`" in first
+    assert "`BLOCKED`" in second and "`NOT_RUN`" in second
 
 
 def test_structured_evidence_example_follows_the_contract() -> None:
+    if not GUIDE.is_file():
+        pytest.skip("the guide is optional and absent")
     blocks = re.findall(
         r"```json\n(.*?)```", GUIDE.read_text(encoding="utf-8"), re.DOTALL
     )

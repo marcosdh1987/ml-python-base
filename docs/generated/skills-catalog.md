@@ -93,7 +93,6 @@ Not projected into any native view. An agent asked for one of these uses the rep
 - A failing test, traceback, or unexpected behavior → `systematic_debugging` before any edit; `test-driven-development` for the regression test.
 - Before declaring anything done → `verify_changes`. For a review of the finished diff → `requesting-code-review`.
 - Skip a skill only when the user asks for a tiny edit; say which skill was skipped and why.
-- Project docs are optional and read on demand, never up front. Open one only when it exists and the change touches its topic: functional behavior → `docs/PRODUCT.md`; UX, API, CLI or interface architecture → `docs/DESIGN.md`; authentication, permissions, data, secrets, MCP or external services → `docs/SECURITY.md`. Ignore one marked `Status: TEMPLATE`.
 
 ## Policies
 

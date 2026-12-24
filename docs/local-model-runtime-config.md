@@ -98,6 +98,9 @@ Copilot specifically:
   Copilot agent mode; 32k is the edge.
 - Set context length in LM Studio (KV cache) / Ollama `num_ctx`; confirm the served id matches
   `provider.lmstudio.models` in `opencode.json` and the gateway `model_name`.
+- The names under `provider.gateway.models` in `opencode.json` are example aliases. Replace
+  them with the `model_name` entries of your own `gateway/config.yaml`. Keep notes like this
+  one out of the file: OpenCode rejects unknown keys and does not start.
 - Temperature 0.2 (set at the gateway per lever 1, or in LM Studio / `opencode.json`).
 
 ## Hard lever 3 — VS Code / Copilot settings

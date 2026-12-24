@@ -31,10 +31,14 @@ from pathlib import Path
 OLD_PACKAGE = "ml_python_base"
 OLD_DIST = "ml-python-base"
 
-# Preserve current and legacy upstream URLs, including customized HTTPS remotes.
+# Preserve current and legacy upstream URLs, including customized HTTPS remotes,
+# and the bare `owner/name` slugs of the upstream repositories: they name the
+# template, not this project.
 UPSTREAM_URL_PATTERN = re.compile(
-    r"(?:git@github\.com:|https://github\.com/)\S*"
-    r"(?:ml-python-base|sdlc-ml-python-template)(?:\.git)?(?=$|[^\w./-])"
+    r"(?:(?:git@github\.com:|https://github\.com/)\S*"
+    r"(?:ml-python-base|sdlc-ml-python-template)"
+    r"|(?<![\w./-])(?:marcosdh1987/ml-python-base|xmartlabs/sdlc-ml-python-template))"
+    r"(?:\.git)?(?=$|[^\w./-])"
 )
 
 # Harness levels (ADR-0003). Read with tomllib, not the engine: this script
@@ -54,6 +58,7 @@ REWRITE_ALLOWLIST: tuple[str, ...] = (
     "pyproject.toml",
     "Makefile",
     "adapters/registry.toml",
+    "adapters/templates/skills_catalog.md.j2",
     "docs/harness-architecture.md",
     "docs/skills-management.md",
     "docs/template-sync.md",
@@ -271,7 +276,8 @@ def run(
     if has_levels:
         write_level_selection(root, level, dry_run)
     print("Done. Next steps (chained automatically by `make init`):")
-    print("  make install && make sync-skills && make template-remote-setup && make ci")
+    print("  make install && make format && make sync-skills")
+    print("  make template-remote-setup && make ci")
 
 
 def main(argv: list[str] | None = None) -> int:

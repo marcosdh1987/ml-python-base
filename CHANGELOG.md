@@ -12,18 +12,28 @@ Candidate for **2.5.0**. `[template_sync].protocol` stays **2**. Decision record
 
 ### Added
 - **Optional project documents**: `docs/PRODUCT.md`, `docs/DESIGN.md`,
-  `docs/SECURITY.md` and `docs/VERIFICATION.md`, as short templates. One routing rule in
-  `adapters/registry.toml` tells every tool when to open the first three. They are
-  never loaded up front, and agents skip one still marked `Status: TEMPLATE`.
+  `docs/SECURITY.md` and `docs/VERIFICATION.md`, as short templates. They are never
+  loaded up front, and agents skip one still marked `Status: TEMPLATE`.
+- **Working loop checkpoints**: every adapter's generated region opens with two steps,
+  which project document to open before the first edit and which scenarios to run before
+  calling the work done. One source, `adapters/templates/_skills_block.j2`.
 - `docs/functional-verification.md`: how to declare functional checks, with patterns
   for a Python library, CLI, API, UI, ML pipeline, LLM agent and MCP server.
+- `make check-derived-projects`, part of `make ci`: creates a project per harness level,
+  under another name, and runs the inherited suite inside it (about 30 seconds). It also
+  checks that an older project can adopt a release without losing its own files.
+- `make opencode-doctor` checks that the installed OpenCode accepts `opencode.json`.
 
 ### Changed
 - **`verify_changes`** exercises the changed behavior as well as the gate, and defines
-  one completion report. Each check gets `PASS`, `FAIL`, `NOT_RUN`, `BLOCKED` or
-  `NOT_APPLICABLE`; the verdict is not `PASS` while a required check did not run. Tiny
-  changes and `local_model_32k` use a three-line form. A runner can ask for the same
-  report as JSON. `/verify` and `.github/sdlc.md` now point here.
+  one completion report with four separate answers: implementation status, technical
+  quality gates, functional verification and overall verdict. Each check gets `PASS`,
+  `FAIL`, `NOT_RUN`, `BLOCKED` or `NOT_APPLICABLE`; the verdict is not `PASS` while a
+  required check did not run, and a blocked check does not stop the others. Tiny changes
+  and `local_model_32k` use a four-line form. A runner can ask for the same report as
+  JSON. `/verify` and `.github/sdlc.md` now point here.
+- `LOCAL_AGENT.md` names the product and verification documents, and asks for a failed or
+  blocked check on the first line of the report.
 - `plan_and_execute_feature`: a low-risk, one-step change needs a one-to-three sentence
   plan, not phase reports, a backlog and a skills map.
 - The adapters ask for the governance files before *non-trivial* changes, as
@@ -31,12 +41,29 @@ Candidate for **2.5.0**. `[template_sync].protocol` stays **2**. Decision record
   skills block. `OPENCODE.md` and `.github/orchestration.md` name `make check` as the
   gate instead of an older `format → fix → lint → test` sequence.
 
+### Fixed
+- **`opencode.json`** carried a `_comment` key that OpenCode rejects, so it did not start
+  (already in 2.4.1). A test now checks the file against the closed objects of the schema.
+- **New projects started with a red gate** (already in 2.4.1): 11 inherited tests failed
+  at the `minimal` level and 1 at `full`. Expectations now follow the skills the project
+  carries, and `make init` keeps the `owner/name` slug of the upstream repository.
+- `make init` runs `make format` after the rename. A name longer than the template's
+  failed the format check.
+- `make template-sync` stages the renamed governance files. The index used to keep the
+  template's package name, and a second run was never clean.
+
 ### Migration
-- `make template-sync` brings the skills and governance changes. The routing rule is in
-  `adapters/registry.toml`, a platform path: copy that one line in your own reviewed PR,
-  then run `make sync-skills`.
-- The project documents do not travel with `make template-sync`. Copy the ones you want.
-  A full merge conflicts with a project file of the same name; keep the project's.
+- `make template-sync` brings the skills, the governance changes and the checkpoints in
+  every adapter. Nothing to copy by hand. An existing project still runs its own older
+  sync script: use `git add -A` before committing the result, so that the renamed files
+  replace the ones the script staged.
+- The project documents stay out of the sync, which never creates or overwrites them.
+  `docs/template-sync.md` → *Adopt the project documents* has a command that adds only the
+  missing ones. A full merge conflicts with a project file of the same name; keep the
+  project's.
+- `opencode.json`, `LOCAL_AGENT.md`, `Makefile`, `scripts/` and `tests/` are not governance
+  paths. In an existing project, delete the `_comment` key from
+  `provider.gateway.models` by hand, and take the rest with a full merge.
 
 ## [2.4.1]
 

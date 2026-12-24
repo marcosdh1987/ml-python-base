@@ -34,16 +34,41 @@ or when a fix you expected to work does not hold):
 - **Context:** <model, dataset, environment, version>
 -->
 
+## `git checkout <ref> -- <path>` stages what it pulls — 2026-12-24
+
+`make template-sync` pulled governance files with it and then re-applied the package
+rename in the working tree only. The index kept the template's name, so a plain
+`git commit` recorded the wrong one, a second sync never came out clean, and `git diff`
+showed only the rename instead of the incoming change.
+
+**Why it matters:** the working tree looks right, so nobody notices until the commit.
+**How to apply:** a script that edits files after `git checkout <ref> -- <path>` stages
+them again; review such a sync with `git diff HEAD`.
+
+## A rule reaches existing projects only from a governance path — 2026-12-24
+
+`make template-sync` copies `governance_paths` and nothing else. Text added to
+`adapters/registry.toml`, the Makefile or `scripts/` stays behind, and that includes
+improvements to `scripts/template_sync.py` itself. The same text as static prose in
+`adapters/templates/_skills_block.j2` reaches every adapter of every project, with no
+engine change and no protocol bump.
+
+**Why it matters:** a rule can ship in a release and never arrive.
+**How to apply:** put instructions every tool must see in the shared template. Keep
+`registry.toml` for what a project may want to change.
+
 ## Tests in this template also run in every project created from it — 2026-12-24
 
-`make init` keeps `tests/` and ends in `make ci`, so a test tied to this repository's
-own state fails downstream. At v2.4.1 a project created at the default `minimal` level
-fails 11 inherited tests that assume the `full` catalog or this repository's name.
+`make init` keeps `tests/` and ends in `make ci`. At v2.4.1 a new `minimal` project failed
+11 inherited tests and a `full` one failed 1. Ten assumed the `full` catalog. The other
+compared an upstream `owner/name` slug that the rename had rewritten in the test and not in
+the script. A longer project name also failed the format check, because nothing
+reformatted the renamed imports.
 
-**Why it matters:** the template's own gate stays green; only downstream sees it.
-**How to apply:** tie a test on a project-owned file to a template marker
-(`Status: TEMPLATE`) and skip when it is gone. Try the change in a project created
-with `scripts/init_project.py --level minimal`.
+**Why it matters:** the template's own gate stayed green; only downstream saw it.
+**How to apply:** read expectations from what the project carries
+(`levels.carried_names`), not from `full`. `tests/init_project/test_derived_projects.py`
+now creates a project per level and runs the inherited suite inside it.
 
 ## A commit-msg hook sees more than the final message — 2026-11-19
 

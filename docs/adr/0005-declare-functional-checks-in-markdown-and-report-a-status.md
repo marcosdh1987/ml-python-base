@@ -22,13 +22,17 @@ that can execute a command and read its output.
 
 1. A project declares its critical scenarios in an optional `docs/VERIFICATION.md`.
    We will not add a YAML format or an execution engine.
-2. `verify_changes` owns the completion report. Every check gets one of `PASS`,
-   `FAIL`, `NOT_RUN`, `BLOCKED` or `NOT_APPLICABLE`, and the verdict cannot be `PASS`
-   while a required check did not run.
+2. `verify_changes` owns the completion report. It answers four things separately:
+   implementation status, technical quality gates, functional verification and overall
+   verdict. Every check gets one of `PASS`, `FAIL`, `NOT_RUN`, `BLOCKED` or
+   `NOT_APPLICABLE`, and the verdict cannot be `PASS` while a required check did not run.
 3. Product, design and security context live in optional `docs/PRODUCT.md`,
-   `docs/DESIGN.md` and `docs/SECURITY.md`. One routing rule in
-   `adapters/registry.toml` tells agents when to open each. They are never imported
-   into the initial context and never overwritten by `make template-sync`.
+   `docs/DESIGN.md` and `docs/SECURITY.md`. Two checkpoints of the working loop tell
+   agents when to open them and when to open `docs/VERIFICATION.md`. The checkpoints
+   open the generated region of every adapter and live in
+   `adapters/templates/_skills_block.j2`, a governance path, so existing projects
+   receive them. The documents are never imported into the initial context and never
+   created or overwritten by `make template-sync`.
 
 ## Expected outcome
 
@@ -47,7 +51,15 @@ within about 10% of the baseline.
 
 ## Observed outcome
 
-Pending.
+Pending: the decision has not been shown to work yet.
+
+- **2026-12-24, first candidate, one exploratory run per configuration (4), no control
+  arm.** Did not hold as written. The rule was then the last bullet of the skill-routing
+  list, and `docs/VERIFICATION.md` was named only inside the skill. One agent of four
+  opened the product document, none reached the scenarios through the harness, and two of
+  four left out a required check that could not run. An example in the guide also
+  overlapped with the task, which weakens the runs that looked right. Decisions 2 and 3
+  were reworded after this; the reworded version has not been measured.
 
 ## Alternatives considered
 
@@ -56,5 +68,11 @@ Pending.
   Revisit if CI has to run the same scenarios as agents.
 - **One verification skill per project type.** Rejected: seven more skills in
   discovery for one table of differences.
+- **Keep the rule in `adapters/registry.toml`.** Tried in the first candidate and
+  dropped: low visibility at the end of a list about skills, and a platform path that
+  `make template-sync` never delivers.
+- **Create missing documents during `make template-sync`.** Rejected: deleting one is a
+  supported choice that every sync would undo. `docs/template-sync.md` has the explicit
+  command.
 - **Import the documents in every adapter.** Rejected: it charges every task for
   context few tasks need.
