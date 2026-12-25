@@ -224,6 +224,31 @@ def test_upstream_urls_are_preserved(url: str) -> None:
     assert skipped == 1
 
 
+@pytest.mark.parametrize(
+    "slug", ["marcosdh1987/ml-python-base", "xmartlabs/sdlc-ml-python-template"]
+)
+def test_upstream_slugs_are_preserved(slug: str) -> None:
+    line = f'DEFAULT_REPOSITORY = "{slug}"\n'
+    assert init_project.rewrite_text(line, "demo", "demo") == (line, 0, 1)
+
+
+def test_a_path_that_looks_like_a_slug_is_still_renamed() -> None:
+    text, replaced, _ = init_project.rewrite_text("src/ml-python-base\n", "d", "d")
+    assert (text, replaced) == ("src/d\n", 1)
+
+
+def test_make_init_formats_after_the_rename_and_before_the_gate() -> None:
+    """The rename changes line lengths; `make ci` only checks the format."""
+    makefile = (REPO_ROOT / "Makefile").read_text(encoding="utf-8")
+    recipe = makefile.split("\ninit:\n")[1].split("\n\n")[0]
+    steps = [
+        line.split("$(MAKE) ")[1].split()[0]
+        for line in recipe.splitlines()
+        if "$(MAKE) " in line
+    ]
+    assert steps.index("install") < steps.index("format") < steps.index("ci")
+
+
 # --------------------------------------------------------------------------
 # Harness level selection (ADR-0003)
 # --------------------------------------------------------------------------
