@@ -135,10 +135,10 @@ def test_an_older_project_adopts_the_checkpoints_and_keeps_its_own_files(
 ) -> None:
     project = _create_project(template, "minimal")
 
-    # Make the project older than the release: no checkpoints in its templates.
+    # Make the project older than the release: its templates lack the opening block.
     block = project / "adapters/templates/_skills_block.j2"
     text = block.read_text(encoding="utf-8")
-    start, end = text.index("**Working loop checkpoints**"), text.index("{{ intro }}")
+    start, end = text.index("**Every change"), text.index("{{ intro }}")
     block.write_text(text[:start] + text[end:], encoding="utf-8")
     for name in ("DESIGN", "SECURITY", "VERIFICATION", "functional-verification"):
         (project / f"docs/{name}.md").unlink()
@@ -168,7 +168,8 @@ def test_an_older_project_adopts_the_checkpoints_and_keeps_its_own_files(
     _python(project, "-m", f"{PROJECT}.skills_sync", "sync")
     _commit(project, "our own project")
     own["adapters/registry.toml"] = registry.read_text(encoding="utf-8")
-    assert "Working loop checkpoints" not in claude.read_text(encoding="utf-8")
+    before = claude.read_text(encoding="utf-8").split("BEGIN GENERATED SKILLS")[1]
+    assert "Working loop checkpoints" not in before and "data/raw/" not in before
 
     _run(template, "git", "tag", "v99.0.0")
     _run(project, "git", "remote", "add", "template", str(template))
@@ -181,7 +182,10 @@ def test_an_older_project_adopts_the_checkpoints_and_keeps_its_own_files(
     _python(project, *sync)
     for adapter in ADAPTERS:
         content = (project / adapter).read_text(encoding="utf-8")
-        assert "**Working loop checkpoints**" in content, adapter
+        region = content.split("BEGIN GENERATED SKILLS")[1]
+        invariants, checkpoints = region.split("**Working loop checkpoints**")
+        assert "data/raw/" in invariants and "hypothesis" in invariants, adapter
+        assert "docs/VERIFICATION.md" in checkpoints, adapter
         assert "Our own routing rule." in content, adapter
     assert "Our own closing note." in claude.read_text(encoding="utf-8")
     assert (project / ".claude/skills/house_rules/SKILL.md").exists()

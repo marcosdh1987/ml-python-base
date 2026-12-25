@@ -572,7 +572,8 @@ make template-sync PREVIEW=1          # inspect the diff before applying
 make template-sync TOOL=opencode      # regenerate only one tool's adapter
 ```
 
-Review with `git diff`, then `make check-sync && make check`, then commit on a branch.
+Review with `git diff HEAD`, then `make check-sync && make check`, then `git add -A` and commit
+on a branch.
 
 > **Sync protocol.** `adapters/registry.toml` declares a `[template_sync].protocol`
 > (currently **2**). Governance files are safe to adopt on their own only while the
@@ -583,7 +584,7 @@ Review with `git diff`, then `make check-sync && make check`, then commit on a b
 > Migration steps for a repository that vendors the engine:
 > [docs/skills-catalog-v3-audit.md](docs/skills-catalog-v3-audit.md).
 
-For the **full release cycle** (when to tag, semver rules, bootstrap for older projects),
+To update an existing project step by step, including one too old to have `template-sync`,
 see [docs/updating-existing-projects.md](docs/updating-existing-projects.md).
 For the full sync workflow (conflict resolution, full-repo merge/rebase option),
 see [docs/template-sync.md](docs/template-sync.md).

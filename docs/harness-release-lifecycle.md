@@ -80,6 +80,15 @@ git switch main && git pull
 make publish-release
 ```
 
+When the notes are already written under `## [Unreleased]`, step 1 still adds its own
+section of raw commit subjects above them. Drop that section and rename the heading, only
+the first one, instead of leaving both:
+
+```bash
+git restore CHANGELOG.md
+perl -0pi -e 's/^## \[Unreleased\]$/## [X.Y.Z]/m' CHANGELOG.md
+```
+
 `publish-release` refuses to run off `main`, out of sync with `origin/main`, without
 `gh`, or with a red preflight. It executes, in order: annotated tag → push tag →
 `gh release create` (notes extracted from the `## [X.Y.Z]` CHANGELOG section) →

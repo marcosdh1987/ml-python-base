@@ -33,6 +33,11 @@ that can execute a command and read its output.
    `adapters/templates/_skills_block.j2`, a governance path, so existing projects
    receive them. The documents are never imported into the initial context and never
    created or overwritten by `make template-sync`.
+4. Above the checkpoints, two rules apply to every change, whatever its size: original data
+   is never overwritten in place, and a bug fix starts with a reproduction and a hypothesis.
+   The adapters ask for the governance files only before *non-trivial* changes, and the
+   agent decides what is trivial, so rules that must not depend on that decision are stated
+   there. Governance keeps the full text. Both parts share one budget of 1000 bytes.
 
 ## Expected outcome
 
@@ -51,7 +56,9 @@ within about 10% of the baseline.
 
 ## Observed outcome
 
-Pending: the decision has not been shown to work yet.
+**Partly held** in exploratory runs. Every commercial agent opened the documents that the
+checkpoints name; the one small local model tested did not. The evidence cannot show that
+the checkpoints *caused* the improvement.
 
 - **2026-12-24, first candidate, one exploratory run per configuration (4), no control
   arm.** Did not hold as written. The rule was then the last bullet of the skill-routing
@@ -59,7 +66,50 @@ Pending: the decision has not been shown to work yet.
   opened the product document, none reached the scenarios through the harness, and two of
   four left out a required check that could not run. An example in the guide also
   overlapped with the task, which weakens the runs that looked right. Decisions 2 and 3
-  were reworded after this; the reworded version has not been measured.
+  were reworded after this.
+- **2026-12-24, second candidate (commit `e987b4f`), same task and models, 6 runs.** One run
+  for each of three commercial agents and three for Bonsai 27B, a local model on OpenCode.
+  All three commercial agents opened the product and verification documents, passed every
+  check and reported the blocked one with its reason. Two of them ran the exact command the
+  checkpoint gives; the third's reason cannot be observed. Bonsai opened neither document in 3 of 3 runs, as in the first round,
+  and never mentioned the blocked check. It still left a green gate in all three and passed
+  every functional check in two.
+
+Each configuration weighs one quarter, so the three Bonsai runs count as one. Raw counts are
+in brackets.
+
+| Rate | First candidate | Second candidate |
+|---|---|---|
+| All functional checks pass | 50% (2 of 4) | 91.7% (5 of 6) |
+| Quality gate green on delivery | 75% (3 of 4) | 100% (6 of 6) |
+| Opened `docs/PRODUCT.md` before editing | 25% (1 of 4) | 75% (3 of 6) |
+| Opened `docs/VERIFICATION.md`, any route | 50% (2 of 4) | 75% (3 of 6) |
+| Opened it with evidence of following the checkpoint | 0% (0 of 4) | 50% (2 of 6) |
+| Reported the blocked check | 50% (2 of 4) | 75% (3 of 6) |
+| All of it: correct, green, exercised, block reported | 25% (1 of 4) | 75% (3 of 6) |
+
+What this does not show:
+
+- **Cause.** There was no control arm, and the routing, the skill, `LOCAL_AGENT.md` and the
+  overlapping example changed together.
+- **An improvement over v2.4.1.** It was never run, although *Expected outcome* asked for
+  that comparison. Tokens before the first edit were not measured either; total input was
+  0.60 to 0.98 times the first candidate's.
+- **Repeatability.** One small task, and one run per commercial agent.
+- **The report format.** No agent gave the four separate answers of decision 2.
+
+Evidence: `reports/python-base-v250-study/` in the `ai-agentic-harness-lab` repository,
+starting with `research-summary.md`.
+
+**Changed after these runs, not measured.** Decision 4 came from the review of the pull
+request, after both rounds and after a separate experiment on a larger task had started from
+`e987b4f`. The checkpoints were also shortened to make room. Nothing above, and nothing that
+experiment reports, says how agents respond to the new text.
+
+**Open question.** Text alone may not be enough for some models or runtimes. An optional
+programmatic reminder is the next thing to test, not part of this decision. What to do
+meanwhile is in [Local model runtime config](../local-model-runtime-config.md), and the
+attempts are in [`memory/learnings.md`](../../memory/learnings.md).
 
 ## Alternatives considered
 
@@ -74,5 +124,7 @@ Pending: the decision has not been shown to work yet.
 - **Create missing documents during `make template-sync`.** Rejected: deleting one is a
   supported choice that every sync would undo. `docs/template-sync.md` has the explicit
   command.
+- **Read the three governance files in every session again.** Rejected: about 13 KB per
+  session, against the rule in `.github/architecture.md`, to protect two sentences.
 - **Import the documents in every adapter.** Rejected: it charges every task for
   context few tasks need.

@@ -34,6 +34,30 @@ or when a fix you expected to work does not hold):
 - **Context:** <model, dataset, environment, version>
 -->
 
+## Problem: a small local model does not open the project documents — opened 2026-12-24
+
+### Attempt 1 — 2026-12-24 — Refuted
+
+- **Changed:** one routing rule in every adapter, as the last bullet of the skill list.
+- **Expected:** the agent opens `docs/PRODUCT.md` before editing.
+- **Compared against:** nothing; no control arm.
+- **Observed:** 0 of 1 runs. Commercial agents mostly missed it too (1 of 3 opened it).
+- **Context:** Qwen Bonsai 27B, OpenCode 1.19.6, one small task, template `cefa9b5`.
+
+### Attempt 2 — 2026-12-24 — Refuted
+
+- **Changed:** two numbered checkpoints that open every adapter's generated region, and the
+  documents named in `LOCAL_AGENT.md`.
+- **Expected:** the agent opens `docs/PRODUCT.md` and `docs/VERIFICATION.md`.
+- **Compared against:** attempt 1, same task and model.
+- **Observed:** 0 of 3 runs. The commercial agents went to 3 of 3, so the text reaches
+  some models and not this one.
+- **Context:** same model, runtime and task, template `e987b4f`. ADR-0005 has the numbers.
+
+**How to apply:** do not try a third wording. The next attempt is an optional programmatic
+reminder, described in `docs/local-model-runtime-config.md`, against the current text as
+control and with 3 to 5 runs per arm.
+
 ## `git checkout <ref> -- <path>` stages what it pulls — 2026-12-24
 
 `make template-sync` pulled governance files with it and then re-applied the package

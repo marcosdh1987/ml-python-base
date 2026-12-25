@@ -5,7 +5,8 @@
 When the task is a spike / prototype / vibe-coding session (the user mentions
 `local_model_32k` or `LOCAL_AGENT.md`, or asks to build/fix step by step):
 
-- Apply `LOCAL_AGENT.md` only. **Skip Levels 1-5 below** — no governance, no skill lookups.
+- Apply `LOCAL_AGENT.md` only. **Skip Levels 1-5 below** — no governance, no skill lookups —
+  except the two **Every change** rules, which always apply.
 - **These override the general guidance in this file:** do NOT "gather as much context as
   needed", do NOT "read large chunks", do NOT keep calling tools until fully done. Instead:
   one whole-file read, one targeted edit, one result line, then stop.
@@ -35,15 +36,20 @@ Read and apply these files before planning or writing any non-trivial change.
 Copilot has no native skill view: read the skill files below as inline instructions.
 
 <!-- BEGIN GENERATED SKILLS (managed by skills_sync; do not edit) -->
-**Working loop checkpoints** — for any change someone can observe; skip them for a typo, a comment or a pure refactor:
+**Every change, even one line:**
 
-1. **Ground, before the first edit.** Open the project document for what you are about to change:
+- Original data is immutable: never overwrite it in place (`data/raw/`).
+- Bug fix: reproduce it and state a hypothesis before editing (`.github/standards.md`).
+
+**Working loop checkpoints** — for a change someone can observe, not a typo, a comment or a pure refactor:
+
+1. **Ground, before the first edit.** Open the document for what you will change:
    - a feature, rule, output or default → `docs/PRODUCT.md`
    - how people or programs use it (UI, API, CLI) → `docs/DESIGN.md`
    - permissions, data, secrets or external services → `docs/SECURITY.md`
-2. **Verify, before saying it is done.** Open `docs/VERIFICATION.md`, run each scenario that covers the change, and report each one with its status. One you could not run is `BLOCKED` or `NOT_RUN`, with the reason; a green gate does not replace it.
+2. **Verify, before saying it is done.** Open `docs/VERIFICATION.md`, run each scenario covering the change and report its status. One you could not run is `BLOCKED` or `NOT_RUN`, with the reason; a green gate does not replace it.
 
-Skip a document that is missing or still marked `Status: TEMPLATE`. This lists the active ones: `grep -L "Status: TEMPLATE" docs/PRODUCT.md docs/DESIGN.md docs/SECURITY.md docs/VERIFICATION.md`
+Skip documents missing or marked `Status: TEMPLATE`. Active ones: `grep -L "Status: TEMPLATE" docs/PRODUCT.md docs/DESIGN.md docs/SECURITY.md docs/VERIFICATION.md`
 
 Read skills from `.github/skills/` (internal, wins on name conflicts) and `.github/skills-external/` (vendored). Full catalog (families, visibility, profiles): `docs/generated/skills-catalog.md`.
 

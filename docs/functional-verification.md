@@ -106,4 +106,7 @@ repeats what the agent claims. To know whether it is true, a runner re-runs the 
 every status, opens with its two rules and keeps the four answers apart; that the example
 above follows the contract; that each adapter carries the checkpoints once without
 importing the documents; and that `make template-sync` cannot overwrite them. These tests
-cover the text of the instructions. Whether a model follows them is measured separately.
+cover the text of the instructions. Whether a model follows them is measured separately:
+see *Observed outcome* in
+[ADR-0005](adr/0005-declare-functional-checks-in-markdown-and-report-a-status.md). Some
+models may not open these documents at all.

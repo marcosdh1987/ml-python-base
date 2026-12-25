@@ -33,7 +33,21 @@ REPORT_ANSWERS = (
     "Overall verdict",
 )
 CHECKPOINTS_TITLE = "**Working loop checkpoints**"
-MAX_CHECKPOINTS_BYTES = 1000  # loaded in every session by every tool
+# Invariant rules plus checkpoints: loaded in every session by every tool.
+MAX_CHECKPOINTS_BYTES = 1000
+# What each invariant has to say, in whatever words: every pattern must match one line.
+INVARIANTS = {
+    "raw data is immutable": (r"immutable", r"never overwrite", r"data/raw/"),
+    "bug-fix discipline": (
+        r"\bbug",
+        r"reproduce",
+        r"hypothesis",
+        r"before (editing|the first edit)",
+        r"\.github/standards\.md",
+    ),
+}
+# Words that let an agent decide that a rule does not apply to its change.
+EXEMPTIONS = r"\bskip|\bunless\b|\bexcept|trivial|\btypo|refactor|observe|optional"
 
 
 def generated_region(text: str) -> str:
@@ -54,32 +68,69 @@ def expected_verdict(statuses: list[str]) -> str:
     return "PASS"
 
 
-def checkpoints(text: str) -> str:
-    """The checkpoints block of an adapter: from its title to the skills intro."""
+def opening_block(text: str) -> tuple[str, str]:
+    """What opens an adapter's region: (invariant rules, contextual checkpoints)."""
     region = generated_region(text).strip()
-    assert region.startswith(CHECKPOINTS_TITLE), "the checkpoints must come first"
-    return region.split("**Start here")[0].rsplit("\n\n", 2)[0]
+    block = region.split("**Start here")[0].rsplit("\n\n", 2)[0]
+    assert block.count(CHECKPOINTS_TITLE) == 1, "one checkpoints block, before skills"
+    invariants, contextual = block.split(CHECKPOINTS_TITLE)
+    return invariants, CHECKPOINTS_TITLE + contextual
 
 
 @pytest.mark.parametrize("tool", REGISTRY.tools, ids=lambda t: t.id)
-def test_adapters_open_with_the_checkpoints_and_load_no_document(tool) -> None:
+def test_adapters_open_with_rules_that_apply_to_every_change(tool) -> None:
+    """The agent decides what is trivial, so these rules must not depend on it."""
     text = (REPO_ROOT / tool.adapter_file).read_text(encoding="utf-8")
-    block = checkpoints(text)
+    invariants, contextual = opening_block(text)
+    title, *rules = [line for line in invariants.splitlines() if line.strip()]
+    assert re.search(r"\bevery change\b", title, re.IGNORECASE), title
+    for name, patterns in INVARIANTS.items():
+        assert any(
+            all(re.search(p, rule, re.IGNORECASE) for p in patterns) for rule in rules
+        ), f"{tool.adapter_file} lacks the invariant: {name}"
+    assert not re.search(EXEMPTIONS, invariants, re.IGNORECASE), invariants
+    assert re.search(EXEMPTIONS, contextual, re.IGNORECASE), "checkpoints stay optional"
+    size = len((invariants + contextual).encode("utf-8"))
+    assert size <= MAX_CHECKPOINTS_BYTES, f"{tool.adapter_file}: {size} bytes"
+
+
+def test_the_invariants_restate_rules_that_governance_still_has() -> None:
+    """The short form points at the canonical rule; it must not outlive it."""
+    boundaries = (REPO_ROOT / ".github/domain-boundaries.md").read_text("utf-8")
+    assert re.search(r"never overwrite raw data", boundaries, re.IGNORECASE)
+    standards = (REPO_ROOT / ".github/standards.md").read_text(encoding="utf-8")
+    discipline = standards.split("### Bug-Fix Discipline")[1].split("\n#")[0]
+    assert "**Reproduce**" in discipline and "**Hypothesize**" in discipline
+
+
+def test_claude_does_not_call_a_fix_tiny_because_it_is_short() -> None:
+    text = (REPO_ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    section = re.search(r"#### Tiny changes\n+(For [^.:]*)", text)
+    if section is None:
+        pytest.skip("the project rewrote its own playbook")
+    assert not re.search(r"\bone-line\b|\bfix(es)?\b", section[1]), section[1]
+
+
+@pytest.mark.parametrize("tool", REGISTRY.tools, ids=lambda t: t.id)
+def test_adapters_route_the_project_documents_and_load_none(tool) -> None:
+    text = (REPO_ROOT / tool.adapter_file).read_text(encoding="utf-8")
+    _, block = opening_block(text)
     ground, verify = block.split("2. **Verify")
     for doc in ROUTED_DOCS:
         assert f"→ `{doc}`" in ground, f"{tool.adapter_file} does not route {doc}"
     assert "Open `docs/VERIFICATION.md`" in verify
     assert TEMPLATE_MARKER in block, "agents must know when to skip a document"
-    assert len(block.encode("utf-8")) <= MAX_CHECKPOINTS_BYTES
     for doc in OPTIONAL_DOCS:
         # `@path` is an eager import in Claude Code and Antigravity.
         assert f"@{doc}" not in text, f"{tool.adapter_file} loads {doc} eagerly"
 
 
-def test_checkpoints_travel_with_a_governance_sync() -> None:
-    """They live in a governance path, so an existing project receives them."""
+def test_the_opening_block_travels_with_a_governance_sync() -> None:
+    """It lives in a governance path, so an existing project receives it."""
     source = "adapters/templates/_skills_block.j2"
-    assert CHECKPOINTS_TITLE in (REPO_ROOT / source).read_text(encoding="utf-8")
+    template = (REPO_ROOT / source).read_text(encoding="utf-8")
+    assert CHECKPOINTS_TITLE in template
+    assert "data/raw/" in template.split(CHECKPOINTS_TITLE)[0]
     paths = REGISTRY.template_sync.governance_paths
     assert any(source.startswith(f"{path}/") for path in paths)
 
