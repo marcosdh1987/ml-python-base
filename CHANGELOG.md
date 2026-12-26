@@ -59,6 +59,18 @@ Decision record: `docs/adr/0005-declare-functional-checks-in-markdown-and-report
 - `make template-sync` stages the renamed governance files. The index used to keep the
   template's package name, and a second run was never clean.
 - `.github/standards.md` and `make help` described `make ci` without all of its gates.
+- **The release manifest names the right commit.** `release.commit` held the SHA of the
+  annotated tag object. It is now the commit that the tag marks.
+- **The release manifest reports platform changes.** `channels.platform` always said
+  `changed: false` with no paths. It now lists the platform files changed since the previous
+  release, with the same rule as the preflight, and `make publish-release` prints them before
+  the confirmation. A release whose previous version cannot be found stops before the tag.
+- The release tooling takes only `vX.Y.Z` tags as the previous release, and counts a file
+  moved out of a platform or governance path as a change to it.
+
+The manifest schema (`harness-release-v1`) and the sync protocol do not change. Manifests
+published up to 2.4.1 keep the old values; `docs/harness-release-lifecycle.md` says how to
+read them.
 
 ### Known limitations
 - **Some models may not open the project documents.** The adapters ask for them in text.
