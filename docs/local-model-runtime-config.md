@@ -187,7 +187,7 @@ context, read large chunks). OpenCode fits far better:
 Route OpenCode through the gateway so the build profile (cap, temp 0.2, penalties) is enforced
 and every call shows in Langfuse:
 
-1. `.env`: `OPENCODE_MODEL=gateway/lmstudio-qwen3.6-35b-build` (build, self-hosted),
+1. `.env`: `OPENCODE_MODEL=gateway/<your-build-model-alias>` (build, self-hosted),
    `OPENCODE_MODEL_PLAN=gateway/gpt-5.5` (plan, strong cloud for the small backlog; Claude is
    last resort — Bedrock, ~2x the cost),
    `GATEWAY_BASE_URL=http://localhost:4000/v1`, `GATEWAY_TOKEN=<your LITELLM_MASTER_KEY>`.
@@ -197,7 +197,7 @@ and every call shows in Langfuse:
 4. Watch **Langfuse**: build calls are the local model at $0; plan is a small cloud spend.
    That split is the point — bulk tokens stay self-hosted and visible.
 
-Switch the build model anytime with `/models` (e.g. `gateway/lmstudio-qwen3.6-27b-build` for a
+Switch the build model anytime with `/models` (e.g. a smaller card for a
 faster executor).
 
 ## Honest ceiling
