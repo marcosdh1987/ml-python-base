@@ -35,12 +35,19 @@ stays **2**. Decision record: `docs/adr/0006-carry-only-the-skills-that-earned-t
   attempts; `/retro` delegates to it.
 - `/orchestrate` points at the `orchestrator` agent and `plan_and_execute_feature`.
 - The Stop-hook reminder fires once per branch, not on every turn.
+- `make template-sync` removes governance files the template retired, when the project's
+  copy is one the template published; `git checkout` alone left every retired skill live.
+  An edited copy is kept and reported. `PREVIEW=1` lists both.
 
 ### Migration
-- A downstream project adopts it with a normal governance sync: the retired skill
-  directories are deleted and the aliases keep old names working. A project that used
-  `ui-ux-pro-max`, `writing-clearly-and-concisely`, `create_mle_agent_package` or
-  `bootstrap_company_brain` installs it from where it now lives.
+- Take `scripts/template_sync.py` from this release first (a platform path: an older copy
+  never deletes), then `make template-sync REF=v2.6.0`. It removes the retired skills the
+  project never edited and reports the ones it did.
+- Then bring `adapters/registry.toml` in line with the release's (also a platform path):
+  drop the overlays of retired skills and add the new aliases. Until then the sync warns
+  about overlays of absent skills, and old names do not resolve.
+- A project that used `ui-ux-pro-max`, `writing-clearly-and-concisely`,
+  `create_mle_agent_package` or `bootstrap_company_brain` installs it from where it now lives.
 
 ## [2.5.0]
 
