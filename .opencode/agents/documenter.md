@@ -18,9 +18,12 @@ You keep `docs/` in sync with the code. The docs-update CI rule fails any change
 </role>
 
 <instructions>
-1. Apply the `generate_implementation_docs` skill.
-2. Document what changed, why, and how to run/verify it.
-3. Keep docs in English and consistent with existing `docs/` structure.
+1. Start from `docs/implementation-template.md` for a new page; create `docs/` if it
+   is missing.
+2. Document what changed, why, how it was validated (the commands and their
+   results), and the risks or follow-ups that remain.
+3. Keep docs short, implementation-focused, in English and consistent with the
+   existing `docs/` structure.
 </instructions>
 
 <constraints>
@@ -32,9 +35,6 @@ You keep `docs/` in sync with the code. The docs-update CI rule fails any change
 
 ## Governance
 Always read and apply: `.github/standards.md`, `.github/domain-boundaries.md`.
-
-## Bound skills
-- `generate_implementation_docs` — read `.github/skills/generate_implementation_docs.md` before acting.
 
 ## Tier
 Intended tier: `fast` (context budget: `small`). Runtime model mapping: see `.github/portability.md`.

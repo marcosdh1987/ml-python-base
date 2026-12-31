@@ -5,6 +5,50 @@ All notable changes to this template are documented here. The format is based on
 [Semantic Versioning](https://semver.org/). Downstream projects adopt a release with
 `make template-sync REF=vX.Y.Z` (see `docs/template-sync.md`).
 
+## [Unreleased]
+
+**Release candidate for 2.6.0, under validation in the harness lab.** Not to be
+tagged until every cell of the validation in ADR-0006 passes. `[template_sync].protocol`
+stays **2**. Decision record: `docs/adr/0006-carry-only-the-skills-that-earned-their-place.md`.
+
+### Removed
+- **13 skills leave the catalog**; `full` carries 13 (12 in a derived project) instead of 26.
+  - Folded into the agent that used them: `validate_module_structure` (`reviewer`),
+    `generate_e2e_tests` (`tester`), `generate_implementation_docs` (`documenter`),
+    `create_domain_contract` and `refactor_to_clean_architecture` (`implementer`).
+  - Retired: `executing-plans`, `subagent-driven-development` (both repeat
+    `plan_and_execute_feature` in `execute_only`), `finishing-a-development-branch`,
+    `using-git-worktrees` (emptied by the git-actions policy).
+  - Moved out: `create_mle_agent_package` (LangGraph agent template),
+    `bootstrap_company_brain` (`company-brain-template`), `ui-ux-pro-max` and
+    `writing-clearly-and-concisely` (their upstream repositories).
+- Every retired or folded name is an alias that resolves to its replacement.
+
+### Changed
+- `minimal` carries `address_review` (8 skills).
+- `make init` writes `exclude = ["bootstrap_project"]` at every level.
+- `plan_and_execute_feature`: no "Skill Selection" phase or skills map (four phases);
+  the `local_model_32k` output discipline lives only in `LOCAL_AGENT.md`.
+- `systematic_debugging` and `memory/README.md`: an attempt is a fix that shipped and
+  then failed; a shipped fix not yet observed is `Pending`.
+- `retrospective` reads the pull request's review threads and closes `Pending`
+  attempts; `/retro` delegates to it.
+- `/orchestrate` points at the `orchestrator` agent and `plan_and_execute_feature`.
+- The Stop-hook reminder fires once per branch, not on every turn.
+- `make template-sync` removes governance files the template retired, when the project's
+  copy is one the template published; `git checkout` alone left every retired skill live.
+  An edited copy is kept and reported. `PREVIEW=1` lists both.
+
+### Migration
+- Take `scripts/template_sync.py` from this release first (a platform path: an older copy
+  never deletes), then `make template-sync REF=v2.6.0`. It removes the retired skills the
+  project never edited and reports the ones it did.
+- Then bring `adapters/registry.toml` in line with the release's (also a platform path):
+  drop the overlays of retired skills and add the new aliases. Until then the sync warns
+  about overlays of absent skills, and old names do not resolve.
+- A project that used `ui-ux-pro-max`, `writing-clearly-and-concisely`,
+  `create_mle_agent_package` or `bootstrap_company_brain` installs it from where it now lives.
+
 ## [2.5.0]
 
 `[template_sync].protocol` stays **2**, so a protocol-2 consumer adopts this release with

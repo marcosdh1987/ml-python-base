@@ -241,9 +241,9 @@ in `.github/skills-external/`. The catalog is layered so a developer only needs 
 | verify the work before calling it done | `verify_changes` |
 | review the finished diff | `requesting-code-review` |
 
-The entrypoints compose the internal primitives (`create_domain_contract`,
-`test-driven-development`, `generate_e2e_tests`, `retrospective`, …) and optional
-specialists (`create_mle_agent_package`, `ui-ux-pro-max`). The full, generated
+The entrypoints compose the internal primitives (`address_review`,
+`test-driven-development`, `retrospective`, `writing-plans`). Test, documentation,
+contract and review rules live in the governed agents (`.github/agents/`). The full, generated
 inventory with families, visibility and profiles is
 [docs/generated/skills-catalog.md](docs/generated/skills-catalog.md); the guide is
 [docs/skills-guide.md](docs/skills-guide.md).

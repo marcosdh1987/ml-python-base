@@ -45,11 +45,20 @@ NATIVE_DIRS = (".claude/skills", ".codex/skills", ".opencode/skills", ".agents/s
 
 def test_the_catalog_declares_exactly_the_documented_aliases() -> None:
     assert ALIAS_IDS == [
+        "create_domain_contract",
         "create_repository_interface",
         "create_use_case",
         "execute_engineering_task",
+        "executing-plans",
+        "finishing-a-development-branch",
+        "generate_e2e_tests",
+        "generate_implementation_docs",
+        "refactor_to_clean_architecture",
         "source-command-retro",
         "source-command-verify",
+        "subagent-driven-development",
+        "using-git-worktrees",
+        "validate_module_structure",
     ]
 
 

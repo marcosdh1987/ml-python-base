@@ -43,10 +43,8 @@ model is active**, and does not switch models itself. Pick the mode by what the 
 | `brainstorm_quick`, `brainstorming` | **Plan** | Ideation/design — use the big model; read-only anyway |
 | `plan_and_execute_feature` (`mode: full`, phases 1-2) | **Plan** | Planning |
 | `research_current_info` | **Plan** | Search/analysis, writes no code |
-| `create_domain_contract` | **Build** | Writes code |
-| `generate_e2e_tests` | **Build** | Writes tests |
-| `plan_and_execute_feature` (`mode: execute_only`) | **Build** | Implements |
-| `generate_implementation_docs` | **Build** | Writes docs |
+| `plan_and_execute_feature` (`mode: execute_only`) | **Build** | Implements, including tests and docs |
+| `implementer`, `tester`, `documenter` agents | **Build** | Write code, tests and docs |
 
 Mental rule: a skill that **thinks/designs** → Plan (big model); a skill that
 **writes/executes** → Build (local). Invoking a writing skill in Plan mode will fail to
@@ -58,7 +56,7 @@ edit — that failure is the signal "stop planning, `Tab` to Build".
    (curses vs pygame, states, levels). Then `plan_and_execute_feature` writes the plan.
 2. **`Tab` → Build** (local Qwen Coder): "implement the plan: start with
    `tetris_game/domain/board.py`…". Code is written by the local model.
-3. Stay in Build for tests and docs (`generate_e2e_tests`, `generate_implementation_docs`).
+3. Stay in Build for tests and docs (the `tester` and `documenter` agents' rules).
 
 ## Foreign-workspace behavior (bench / harness runs)
 

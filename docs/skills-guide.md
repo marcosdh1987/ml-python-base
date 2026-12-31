@@ -77,10 +77,11 @@ The nine entrypoints, by intent:
 | verify the work before calling it done | `verify_changes` |
 | review the finished diff | `requesting-code-review` |
 
-Everything else (`create_domain_contract`, `test-driven-development`,
-`generate_e2e_tests`, `retrospective`, `writing-plans`, …) still exists and is
-still invocable. It is composed by the entrypoints, so you only reach for it when
-the task *is* exactly that step.
+Everything else (`address_review`, `test-driven-development`, `retrospective`,
+`writing-plans`) is composed by the entrypoints, so you only reach for it when the
+task *is* exactly that step. Since 2.6.0 (ADR-0006) the test, documentation,
+contract and review checklists live in the governed agents (`.github/agents/`)
+instead of separate skills, and every retired name resolves through an alias.
 
 ## 4. Families and profiles
 
@@ -89,10 +90,12 @@ the task *is* exactly that step.
 `documentation-memory`, `git-delivery`, `research`, `specialist`, `legacy`.
 
 **Profile** says which kind of project needs it: `core` (every project),
-`python-ml` (`create_mle_agent_package`), `frontend` (`ui-ux-pro-max`),
-`company-context` (`bootstrap_company_brain`), `legacy`. A profile is one value
-per skill; the catalog groups skills by it so a template consumer can see what to
-drop.
+`python-ml`, `frontend`, `company-context`, `legacy`. A profile is one value per
+skill; the catalog groups skills by it so a template consumer can see what to
+drop. Since 2.6.0 every shipped skill is `core`: the specialists moved to the
+repositories that use them (`create_mle_agent_package` to the LangGraph agent
+template, `bootstrap_company_brain` to `company-brain-template`) or to their
+upstream (`ui-ux-pro-max`, `writing-clearly-and-concisely`).
 
 Both vocabularies are declared once in `adapters/registry.toml` under
 `[catalog]` and validated on every sync: a typo in a family name fails
@@ -160,11 +163,9 @@ the primitives without you naming them:
 ```
 plan_and_execute_feature
   ├─ (design unclear?) brainstorm_quick   ← or brainstorming for a new subsystem
-  ├─ create_domain_contract               ← new use case / repository boundary
   ├─ test-driven-development              ← failing test first
-  ├─ implementation                        ← the code
-  ├─ generate_e2e_tests                   ← when a critical flow changed
-  ├─ generate_implementation_docs         ← docs/ page (CI enforces it)
+  ├─ implementation                        ← the code (implementer agent rules)
+  ├─ end-to-end test, docs/ page          ← tester and documenter agent rules
   ├─ verify_changes                       ← make check, make check-sync
   └─ retrospective                        ← durable learnings into memory/
 ```
@@ -175,15 +176,15 @@ backlog for small models (section 10).
 
 ## 8. External (vendored) skills and policies
 
-Twelve skills come from third parties (mostly `obra/superpowers`). They are
+Four skills come from a third party (`obra/superpowers`). They are
 copied under `.github/skills-external/` with their upstream and licence recorded
 in `adapters/registry.toml` (`[external_skill.*]`) and `skills-lock.json`; a
 missing licence fails `make check`.
 
 Two problems come with vendoring: a trigger that conflicts with governed routing
 (`brainstorming` shipped "you MUST use this before ANY creative work"), and steps
-this repository forbids (`finishing-a-development-branch` runs `git merge` and
-`git push`). Editing the vendor file is not an option — the next sync overwrites
+this repository forbids (`writing-plans` tells the agent to commit after each
+task). Editing the vendor file is not an option — the next sync overwrites
 it and a silent fork loses upstream fixes.
 
 The answer is a **projection-time overlay**, declared in the registry:
@@ -196,7 +197,7 @@ description = "Use for design-impacting work: a new subsystem, … For a bounded
 [policy.git-actions]
 title = "Git actions are recommendations"
 summary = "Agents may recommend git actions and prepare commands … They MUST NOT run `git commit`, `git push`, merge, rebase, or delete branches unless the user explicitly asks …"
-applies_to = ["brainstorming", "finishing-a-development-branch", "writing-plans", …]
+applies_to = ["brainstorming", "writing-plans"]
 ```
 
 For an overlaid skill the *projected* `SKILL.md` is generated: governed
@@ -233,8 +234,8 @@ Context is the bottleneck, so each layer is as small as it can be:
 - the adapter block lists one line per skill (`summary`, at most 140 characters);
 - the model opens the `SKILL.md` only for the skill it selected;
 - references and scripts inside a bundle (`brainstorming/visual-companion.md`,
-  `subagent-driven-development/implementer-prompt.md`) are read only when a step
-  points at them;
+  `requesting-code-review/code-reviewer.md`) are read only when a step points at
+  them;
 - `hidden` and `legacy` skills are not listed at all.
 
 ## 10. Small and self-hosted models

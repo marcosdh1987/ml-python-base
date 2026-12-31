@@ -48,7 +48,7 @@ making. Record those as one problem with its attempts, in `learnings.md`:
 ```markdown
 ## Problem: <short name of the root cause, not the symptom> — opened <YYYY-MM-DD>
 
-### Attempt <n> — <YYYY-MM-DD> — <Confirmed | Refuted | Inconclusive>
+### Attempt <n> — <YYYY-MM-DD> — <Confirmed | Refuted | Inconclusive | Pending>
 
 - **Changed:** <what you did, and where>
 - **Expected:** <what should change, written before you checked; a value against today's>
@@ -66,6 +66,11 @@ Rules:
   current value ("p95 under 200 ms, today 340 ms"), or it predicts nothing.
 - **Read the attempts before trying again.** Do not repeat a refuted attempt
   without writing what is different this time.
+- **Count only what shipped.** An attempt is a fix that left the debugging loop
+  (merged, deployed or released) and was expected to hold. A rerun that fails
+  inside the loop is part of the loop, not an attempt. Record a shipped fix whose
+  effect is not observable yet as `Pending`; whoever observes it sets the status
+  and fills `Observed`.
 - **Keep every attempt.** Refuted and inconclusive attempts stay. A result holds
   for its context; on another model or dataset it is a hypothesis again.
 

@@ -70,7 +70,7 @@ tags = ["positive"]
 prompt = "Exercise the behavior of the new export command and report the evidence"
 expected_family = "quality-testing-debugging"
 expected_skills = ["verify_changes"]
-forbidden_skills = ["generate_e2e_tests", "plan_and_execute_feature"]
+forbidden_skills = ["plan_and_execute_feature"]
 reason = "Observing existing behavior is verification, not writing a permanent test."
 
 [[scenario]]
@@ -113,10 +113,10 @@ reason = "The removed orchestrator maps to the canonical one (execute_only)."
 id = "legacy-create-use-case"
 tags = ["legacy"]
 prompt = "create_use_case for order placement"
-expected_family = "architecture-contracts"
-expected_skills = ["create_domain_contract"]
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
 forbidden_skills = ["create_use_case"]
-reason = "Merged contract skill replaces the old pair."
+reason = "The contract rules moved into the implementer agent (2.6.0); the old name resolves to the feature entrypoint."
 
 [[scenario]]
 id = "small-model-spike"
@@ -124,7 +124,7 @@ tags = ["small-model"]
 prompt = "Using a local model at 32k context, build a small CLI step by step"
 expected_family = "planning-execution"
 expected_skills = ["plan_and_execute_feature"]
-forbidden_skills = ["brainstorming", "subagent-driven-development"]
+forbidden_skills = ["brainstorming"]
 expected_mode = "local_model_32k"
 reason = "Small models take the backlog-per-turn path of the feature entrypoint."
 
@@ -137,24 +137,6 @@ expected_skills = ["systematic_debugging"]
 forbidden_skills = ["brainstorming"]
 expected_mode = "local_model_32k"
 reason = "Weak-model debugging keeps one root cause per turn."
-
-[[scenario]]
-id = "specialist-mle-package"
-tags = ["specialist"]
-prompt = "Scaffold a pip-installable MLE agent package with a FastAPI adapter"
-expected_family = "architecture-contracts"
-expected_skills = ["create_mle_agent_package"]
-forbidden_skills = ["plan_and_execute_feature"]
-reason = "Optional python-ml specialist is still reachable when named by intent."
-
-[[scenario]]
-id = "specialist-ui"
-tags = ["specialist", "overlap"]
-prompt = "Design a landing page with a dark glassmorphism style and tailwind"
-expected_family = "specialist"
-expected_skills = ["ui-ux-pro-max"]
-forbidden_skills = ["brainstorming"]
-reason = "UI styling work goes to the frontend specialist, not the design gate."
 
 [[scenario]]
 id = "research-latest-version"
@@ -178,19 +160,19 @@ reason = "Migrations get a phased, reversible plan."
 id = "e2e-tests"
 tags = ["positive"]
 prompt = "Generate end-to-end tests for the checkout API flow"
-expected_family = "quality-testing-debugging"
-expected_skills = ["generate_e2e_tests"]
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
 forbidden_skills = []
-reason = "A primitive is invoked directly when the task is exactly that step."
+reason = "The primitive moved into the tester agent (2.6.0); the work routes through the feature entrypoint."
 
 [[scenario]]
 id = "implementation-docs"
 tags = ["positive"]
 prompt = "Write the documentation for the change we just finished"
-expected_family = "documentation-memory"
-expected_skills = ["generate_implementation_docs"]
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
 forbidden_skills = []
-reason = "Docs for a finished change are the documentation primitive."
+reason = "The primitive moved into the documenter agent (2.6.0); the work routes through the feature entrypoint."
 
 [[scenario]]
 id = "retrospective"
@@ -205,19 +187,19 @@ reason = "Compound step of the working loop."
 id = "domain-contract"
 tags = ["positive"]
 prompt = "Define a repository interface for orders with typed inputs"
-expected_family = "architecture-contracts"
-expected_skills = ["create_domain_contract"]
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
 forbidden_skills = []
-reason = "Persistence boundary contract."
+reason = "The primitive moved into the implementer agent (2.6.0); the work routes through the feature entrypoint."
 
 [[scenario]]
 id = "refactor-boundaries"
 tags = ["positive", "overlap"]
 prompt = "The service layer imports the ORM directly, decouple it and fix the dependency direction"
-expected_family = "architecture-contracts"
-expected_skills = ["refactor_to_clean_architecture"]
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
 forbidden_skills = ["systematic_debugging"]
-reason = "Boundary violations are refactors, not bugs."
+reason = "The primitive moved into the implementer agent (2.6.0); the work routes through the feature entrypoint."
 
 [[scenario]]
 id = "code-review-before-merge"
@@ -259,38 +241,20 @@ reason = "Scoped option comparison stays in the lightweight ideation path."
 id = "finish-branch"
 tags = ["positive"]
 prompt = "I'm done with the branch, open a pull request"
-expected_family = "git-delivery"
-expected_skills = ["finishing-a-development-branch"]
+expected_family = "quality-testing-debugging"
+expected_skills = ["verify_changes"]
 forbidden_skills = []
-reason = "Branch finishing presents options; the git policy keeps it from pushing unasked."
-
-[[scenario]]
-id = "isolated-worktree"
-tags = ["positive"]
-prompt = "Create an isolated workspace for this feature branch"
-expected_family = "git-delivery"
-expected_skills = ["using-git-worktrees"]
-forbidden_skills = []
-reason = "Workspace isolation primitive."
+reason = "Verify, then hand the prepared PR commands to the user; the git policy keeps the agent from pushing (2.6.0)."
 
 [[scenario]]
 id = "subagent-execution"
 tags = ["positive", "overlap"]
 prompt = "Execute this plan by dispatching independent tasks to subagents"
 expected_family = "planning-execution"
-expected_skills = ["subagent-driven-development"]
-forbidden_skills = ["executing-plans"]
-expected_mode = "execute_only"
-reason = "Parallel plan execution with subagents."
-
-[[scenario]]
-id = "hidden-company-brain"
-tags = ["hidden"]
-prompt = "Run bootstrap_company_brain for ACME"
-expected_family = "lifecycle"
-expected_skills = ["bootstrap_company_brain"]
+expected_skills = ["plan_and_execute_feature"]
 forbidden_skills = []
-reason = "Hidden skills stay usable when named explicitly."
+expected_mode = "execute_only"
+reason = "Plan execution with delegation is the feature entrypoint in execute_only (2.6.0)."
 
 [[scenario]]
 id = "negative-greeting"
@@ -301,3 +265,84 @@ expected_skills = []
 forbidden_skills = ["brainstorming", "plan_and_execute_feature"]
 expect_none = true
 reason = "No engineering intent: no skill should fire."
+
+[[scenario]]
+id = "legacy-validate-module-structure"
+tags = ["legacy"]
+prompt = "validate_module_structure on src/orders"
+expected_family = "quality-testing-debugging"
+expected_skills = ["requesting-code-review"]
+forbidden_skills = ["validate_module_structure"]
+reason = "Retired in 2.6.0 (ADR-0006); the old name resolves to its replacement."
+
+[[scenario]]
+id = "legacy-generate-e2e-tests"
+tags = ["legacy"]
+prompt = "generate_e2e_tests for the checkout flow"
+expected_family = "quality-testing-debugging"
+expected_skills = ["verify_changes"]
+forbidden_skills = ["generate_e2e_tests"]
+reason = "Retired in 2.6.0 (ADR-0006); the old name resolves to its replacement."
+
+[[scenario]]
+id = "legacy-generate-implementation-docs"
+tags = ["legacy"]
+prompt = "generate_implementation_docs for the export change"
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
+forbidden_skills = ["generate_implementation_docs"]
+reason = "Retired in 2.6.0 (ADR-0006); the old name resolves to its replacement."
+
+[[scenario]]
+id = "legacy-create-domain-contract"
+tags = ["legacy"]
+prompt = "create_domain_contract for orders"
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
+forbidden_skills = ["create_domain_contract"]
+reason = "Retired in 2.6.0 (ADR-0006); the old name resolves to its replacement."
+
+[[scenario]]
+id = "legacy-refactor-to-clean-architecture"
+tags = ["legacy"]
+prompt = "refactor_to_clean_architecture the service layer"
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
+forbidden_skills = ["refactor_to_clean_architecture"]
+reason = "Retired in 2.6.0 (ADR-0006); the old name resolves to its replacement."
+
+[[scenario]]
+id = "legacy-executing-plans"
+tags = ["legacy"]
+prompt = "executing-plans on docs/plans/export.md"
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
+forbidden_skills = ["executing-plans"]
+reason = "Retired in 2.6.0 (ADR-0006); the old name resolves to its replacement."
+
+[[scenario]]
+id = "legacy-subagent-driven-development"
+tags = ["legacy"]
+prompt = "subagent-driven-development on the approved plan"
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
+forbidden_skills = ["subagent-driven-development"]
+reason = "Retired in 2.6.0 (ADR-0006); the old name resolves to its replacement."
+
+[[scenario]]
+id = "legacy-finishing-a-development-branch"
+tags = ["legacy"]
+prompt = "finishing-a-development-branch for this work"
+expected_family = "quality-testing-debugging"
+expected_skills = ["verify_changes"]
+forbidden_skills = ["finishing-a-development-branch"]
+reason = "Retired in 2.6.0 (ADR-0006); the old name resolves to its replacement."
+
+[[scenario]]
+id = "legacy-using-git-worktrees"
+tags = ["legacy"]
+prompt = "using-git-worktrees for this feature"
+expected_family = "planning-execution"
+expected_skills = ["plan_and_execute_feature"]
+forbidden_skills = ["using-git-worktrees"]
+reason = "Retired in 2.6.0 (ADR-0006); the old name resolves to its replacement."

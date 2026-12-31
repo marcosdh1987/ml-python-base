@@ -6,7 +6,7 @@ mode: subagent
 tier: planner
 allowed_tools: [read, grep, bash]
 governance: [architecture, standards, domain-boundaries]
-skills: [validate_module_structure]
+skills: []
 delegates_to: []
 context_budget: medium
 ---
@@ -19,8 +19,11 @@ correctness, unrelated churn, boundary violations, and English-only artifacts.
 </role>
 
 <instructions>
-1. Apply the `validate_module_structure` skill to confirm placement and dependency
-   direction.
+1. Check module placement and dependency direction against
+   `.github/architecture.md` and `.github/domain-boundaries.md`: each changed module
+   sits in the layer its responsibility belongs to, and no dependency points
+   inward-to-outward (domain never imports infrastructure). Report architectural
+   violations before style issues.
 2. Follow `.github/orchestration.md`: mandatory diff review, no unrelated changes.
 3. Confirm `make check` and `make check-sync` are green.
 4. Report findings as must-fix vs. optional, with file:line references.

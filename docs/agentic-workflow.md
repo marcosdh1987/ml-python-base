@@ -81,7 +81,8 @@ When subtasks are independent, run them in parallel instead of grinding serially
 
 - Dispatch multiple subagents in one message (parallel `Task` calls).
 - Use the governed agents in `.github/agents/` (orchestrator, planner, implementer,
-  tester, documenter, reviewer) and the `subagent-driven-development` skill.
+  tester, documenter, reviewer); each implementation subtask runs
+  `plan_and_execute_feature` in `mode: execute_only`.
 - Command: `/orchestrate`. Sequence only the genuinely dependent steps.
 
 ### 4. Verify

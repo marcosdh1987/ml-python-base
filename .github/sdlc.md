@@ -11,9 +11,12 @@ system, not by model goodwill.
 |---|-----------|---------------|---------------------------------|---------------------------------------|
 | 1 | plan      | `planner`     | `plan_and_execute_feature`      | Plan written, scoped, and reviewed    |
 | 2 | implement | `implementer` | `plan_and_execute_feature` (`execute_only` mode) | `make fix` clean (local) |
-| 3 | test      | `tester`      | `generate_e2e_tests`            | `make check` green                    |
-| 4 | document  | `documenter`  | `generate_implementation_docs`  | `docs/` updated (CI docs rule passes) |
-| 5 | review    | `reviewer`    | `validate_module_structure`     | `make check` + `make check-sync` green|
+| 3 | test      | `tester`      | (rules in the agent)            | `make check` green                    |
+| 4 | document  | `documenter`  | (rules in the agent)            | `docs/` updated (CI docs rule passes) |
+| 5 | review    | `reviewer`    | (rules in the agent)            | `make check` + `make check-sync` green|
+
+Since 2.6.0 the test, document and review rules live in the agent definitions
+themselves (ADR-0006): each was a short checklist that only that agent used.
 
 The `orchestrator` agent is the runtime embodiment of this lifecycle: it delegates
 each phase to its owner and refuses to advance a phase without evidence its exit

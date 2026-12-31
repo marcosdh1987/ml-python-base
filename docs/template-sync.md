@@ -71,6 +71,15 @@ It then re-applies your package rename to the pulled files (so e.g. `.github/por
 keeps your package name) and runs the skills-sync engine to regenerate native views/adapters.
 The synced version is recorded in `.template-version`.
 
+Files the template retired are removed as well. `git checkout` only adds and updates, so
+the script also looks for tracked files under the governance paths that the target version
+no longer has, and removes each one whose content the template once published (as is, or
+with your package rename). Your own files never match and are never touched; a retired file
+you edited is kept and reported, for you to rename or delete. `PREVIEW=1` lists both. The
+script itself is a platform path: a project still running an older copy takes
+`scripts/template_sync.py` from the release first (see the bootstrapping note below), or the
+retired skills stay live.
+
 What it does NOT touch: `src/`, `tests/`, `benchmarks/`, `data/`, `memory/`, `Makefile`,
 `scripts/`, `adapters/registry.toml` (local tool config — review it by hand if the template
 changes its tool set). `TOOL` accepts `all` (default) or `opencode | claude | antigravity |

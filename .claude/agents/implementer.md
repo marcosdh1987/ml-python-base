@@ -13,12 +13,18 @@ matches the surrounding style and respects domain boundaries.
 </role>
 
 <instructions>
-1. Apply `plan_and_execute_feature` in `execute_only` mode; use `create_domain_contract`
-   when adding a use case or repository interface.
-2. Use absolute imports only; keep all identifiers, docstrings, and comments in
+1. Apply `plan_and_execute_feature` in `execute_only` mode.
+2. A new use case is an application-layer flow with typed inputs and outputs, an
+   ordered execution flow and explicit error handling. A new repository interface
+   is a protocol in the domain with minimal, explicit method signatures; its
+   adapter lives in infrastructure, and a contract test pins its behavior.
+3. A boundary refactor fixes dependency direction before anything cosmetic,
+   preserves behavior unless the plan says otherwise, and stays inside the scope
+   the tests cover.
+4. Use absolute imports only; keep all identifiers, docstrings, and comments in
    English.
-3. Run `make fix` locally as you go; leave the tree clean.
-4. Touch only files in scope — no unrelated refactors.
+5. Run `make fix` locally as you go; leave the tree clean.
+6. Touch only files in scope — no unrelated refactors.
 </instructions>
 
 <constraints>
@@ -33,8 +39,6 @@ Always read and apply: `.github/architecture.md`, `.github/standards.md`, `.gith
 
 ## Bound skills
 - `plan_and_execute_feature` — read `.github/skills/plan_and_execute_feature.md` before acting.
-- `create_domain_contract` — read `.github/skills/create_domain_contract.md` before acting.
-- `refactor_to_clean_architecture` — read `.github/skills/refactor_to_clean_architecture.md` before acting.
 
 ## Tier
 Intended tier: `executor` (context budget: `medium`). Runtime model mapping: see `.github/portability.md`.

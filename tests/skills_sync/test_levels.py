@@ -25,6 +25,7 @@ from ml_python_base.skills_sync.models import Skill, SkillMeta
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = REPO_ROOT / "adapters/registry.toml"
 MINIMAL = {
+    "address_review",
     "brainstorm_quick",
     "plan_and_execute_feature",
     "requesting-code-review",
@@ -178,7 +179,7 @@ def _entries(view: Path) -> set[str]:
     return {p.name for p in view.iterdir() if not p.name.startswith(".")}
 
 
-def test_minimal_carries_seven_skills_everywhere(project: Path) -> None:
+def test_minimal_carries_eight_skills_everywhere(project: Path) -> None:
     assert _cli(project, "level", "--set", "minimal") == 0
 
     for view in NATIVE_VIEWS:

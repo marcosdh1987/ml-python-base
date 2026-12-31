@@ -121,27 +121,12 @@ Skills are projected into `.claude/skills/`; governed sources: `.github/skills/`
 - verify the work before calling it done → `verify_changes`
 - review the finished diff → `requesting-code-review`
 
-**Internal primitives (13)** — composed by the entrypoints; invoke one directly only when the task is exactly that step:
+**Internal primitives (4)** — composed by the entrypoints; invoke one directly only when the task is exactly that step:
 
 - `address_review` — Act on a PR's review threads and turn each generalisable comment into a memory/ entry in the same PR
-- `create_domain_contract` — Define a typed use case or repository interface with clean-architecture boundaries
-- `executing-plans` — Execute a written plan in a separate session with review checkpoints (no subagents)
-- `finishing-a-development-branch` — Close a finished branch: verify tests, then present merge / PR / keep / discard options to the user
-- `generate_e2e_tests` — End-to-end tests for a critical user, API, CLI or service flow
-- `generate_implementation_docs` — Write or update the `docs/` page for a completed change: what, why, how verified
-- `refactor_to_clean_architecture` — Realign a module's dependency direction and boundaries, behavior preserved
 - `retrospective` — Persist durable, non-obvious learnings into `memory/` and flag ADR-worthy decisions
-- `subagent-driven-development` — Execute a plan with one fresh subagent per task and a two-stage review (spec, then quality)
 - `test-driven-development` — Write the failing test first, watch it fail, then the minimal code to pass
-- `using-git-worktrees` — Work in an isolated worktree: prefer the platform's native tool, fall back to git worktree
-- `validate_module_structure` — Check module placement and dependency direction against governance
 - `writing-plans` — Turn an approved spec into a bite-sized implementation plan with exact files, code and checks
-
-**Optional / specialist (3)** — use one when the request is in its domain, even if no entrypoint fits:
-
-- `create_mle_agent_package` (python-ml) — Spec and file plan for a pip-installable, provider-agnostic MLE agent package
-- `ui-ux-pro-max` (frontend) — Any UI/UX request — landing pages, dashboards, components, CSS/Tailwind/React styling, palettes, typography, accessibility
-- `writing-clearly-and-concisely` (core) — Apply Strunk's rules to prose humans will read: docs, messages, reports, UI text
 
 **Routing rules:**
 
@@ -157,7 +142,7 @@ Skills are projected into `.claude/skills/`; governed sources: `.github/skills/`
 
 - **Git actions are recommendations:** Agents may recommend git actions and prepare commands, diffs, commit messages and PR text. They MUST NOT run `git commit`, `git push`, merge, rebase, or delete branches unless the user explicitly asks for that exact action in the current session; where a skill step says commit/push/merge, hand the prepared command to the user instead.
 
-**Legacy names** (not projected; use the replacement): `create_repository_interface` → `create_domain_contract`; `create_use_case` → `create_domain_contract`; `execute_engineering_task` → `plan_and_execute_feature`; `source-command-retro` → `retrospective`; `source-command-verify` → `verify_changes`.
+**Legacy names** (not projected; use the replacement): `create_domain_contract` → `plan_and_execute_feature`; `create_repository_interface` → `plan_and_execute_feature`; `create_use_case` → `plan_and_execute_feature`; `execute_engineering_task` → `plan_and_execute_feature`; `executing-plans` → `plan_and_execute_feature`; `finishing-a-development-branch` → `verify_changes`; `generate_e2e_tests` → `verify_changes`; `generate_implementation_docs` → `plan_and_execute_feature`; `refactor_to_clean_architecture` → `plan_and_execute_feature`; `source-command-retro` → `retrospective`; `source-command-verify` → `verify_changes`; `subagent-driven-development` → `plan_and_execute_feature`; `using-git-worktrees` → `plan_and_execute_feature`; `validate_module_structure` → `requesting-code-review`.
 
 Refresh with `make sync-skills`; `make check-sync` verifies it is current.
 <!-- END GENERATED SKILLS -->

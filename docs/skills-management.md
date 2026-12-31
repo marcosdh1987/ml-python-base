@@ -118,8 +118,7 @@ Policies are declared once:
 title = "Git actions are recommendations"
 summary = "Agents may recommend git actions … MUST NOT run `git commit`, `git push`, merge … unless the user explicitly asks …"
 doc = ".github/standards.md"
-applies_to = ["brainstorming", "executing-plans", "finishing-a-development-branch",
-              "subagent-driven-development", "using-git-worktrees", "writing-plans"]
+applies_to = ["brainstorming", "writing-plans"]
 ```
 
 and rendered into every adapter's **Policies** section. `tests/skills_sync/test_policies.py`

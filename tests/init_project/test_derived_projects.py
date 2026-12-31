@@ -217,3 +217,59 @@ def test_an_older_project_adopts_the_checkpoints_and_keeps_its_own_files(
     assert (project / "docs/PRODUCT.md").read_text(encoding="utf-8") == own[
         "docs/PRODUCT.md"
     ]
+
+
+def test_a_sync_removes_what_the_template_retired_and_keeps_the_rest(
+    template: Path,
+) -> None:
+    # The template ships two skills in one release and retires both in the next.
+    shipped = {
+        ".github/skills/legacy_helper.md": (
+            "---\nname: legacy_helper\ndescription: Use when ml_python_base needs a"
+            " legacy helper.\n---\n\n# Legacy helper\n"
+        ),
+        ".github/skills/legacy_edited.md": (
+            "---\nname: legacy_edited\ndescription: Use when a retired skill was"
+            " edited.\n---\n\n# Legacy edited\n"
+        ),
+    }
+    for rel, content in shipped.items():
+        (template / rel).write_text(content, encoding="utf-8")
+    _commit(template, "ship legacy skills")
+    _run(template, "git", "tag", "v98.0.0")
+
+    project = _create_project(template, "full")
+    assert (project / ".claude/skills/legacy_helper/SKILL.md").exists()
+    edited = project / ".github/skills/legacy_edited.md"
+    edited.write_text(
+        edited.read_text(encoding="utf-8") + "\nOur own note.\n", encoding="utf-8"
+    )
+    own = project / ".github/skills/house_rules.md"
+    own.write_text(
+        "---\nname: house_rules\ndescription: House rules.\n---\n\n# House rules\n",
+        encoding="utf-8",
+    )
+    _python(project, "-m", f"{PROJECT}.skills_sync", "sync")
+    _commit(project, "our own project")
+
+    for rel in shipped:
+        _run(template, "git", "rm", "-q", rel)
+    _commit(template, "retire legacy skills")
+    _run(template, "git", "tag", "v99.0.0")
+    _run(project, "git", "remote", "add", "template", str(template))
+    sync = ("scripts/template_sync.py", "--ref", "v99.0.0")
+
+    preview = _python(project, *sync, "--preview").stdout
+    assert "would be removed: .github/skills/legacy_helper.md" in preview
+    assert "would be kept: .github/skills/legacy_edited.md" in preview
+    assert "house_rules.md" not in "".join(
+        line for line in preview.splitlines() if "would be" in line
+    )
+    assert _run(project, "git", "status", "--porcelain").stdout == ""
+
+    _python(project, *sync)
+    assert not (project / ".github/skills/legacy_helper.md").exists()
+    assert not (project / ".claude/skills/legacy_helper").exists()
+    assert "Our own note." in edited.read_text(encoding="utf-8")
+    assert own.exists()
+    assert (project / ".claude/skills/house_rules/SKILL.md").exists()

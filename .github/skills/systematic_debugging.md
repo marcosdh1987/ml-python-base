@@ -84,9 +84,10 @@ This skill is a workflow to follow inline, not an agent to invoke or delegate to
    failed verification, make a new code change or take the next diagnostic step;
    never re-read unchanged code, never repeat the same failed command more than
    twice, and never treat a parse/syntax check alone as verification. Add a
-   regression test when practical (`test-driven-development`). A fix you expected to
-   work that does not hold is an attempt: record it (Expected versus Observed) in
-   `memory/learnings.md` before the next one; it opens the problem if there is none
-   yet.
+   regression test when practical (`test-driven-development`). A fix that shipped
+   (merged, deployed or released) and then did not hold is an attempt: record it
+   (Expected versus Observed) in `memory/learnings.md` before the next one; it opens
+   the problem if there is none yet. A rerun that fails inside this loop is not an
+   attempt and stays out of memory.
 7. **Record.** Capture any non-obvious gotcha in `memory/learnings.md`.
 8. Comply with governance: `.github/architecture.md`, `.github/standards.md`.

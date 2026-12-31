@@ -246,7 +246,9 @@ def write_level_selection(root: Path, level: str, dry_run: bool) -> None:
         "[skills]\n"
         f'level = "{level}"\n'
         "include = []   # optional skills to switch on\n"
-        "exclude = []   # level skills to switch off\n",
+        "# bootstrap_project only serves a fresh clone of the template; once\n"
+        "# `make init` has run it is dead weight in every session.\n"
+        'exclude = ["bootstrap_project"]   # level skills to switch off\n',
         encoding="utf-8",
     )
 

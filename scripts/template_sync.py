@@ -130,6 +130,72 @@ def existing_paths_at_ref(ref: str, paths: list[str]) -> list[str]:
     return out
 
 
+def template_versions() -> list[str]:
+    """Template commits a project file may have come from, newest first.
+
+    Every ``v*`` tag (``git fetch <remote> --tags`` brought them in), plus the
+    commit of the last sync recorded in ``.template-version``.
+    """
+    versions = run(
+        ["git", "tag", "--list", "v*", "--sort=-v:refname"], capture=True
+    ).stdout.split()
+    if VERSION_FILE.is_file():
+        for line in VERSION_FILE.read_text().splitlines():
+            if line.startswith("commit: "):
+                versions.insert(0, line.removeprefix("commit: ").strip())
+    return versions
+
+
+def _blob(ref: str, path: str) -> str | None:
+    res = run(["git", "show", f"{ref}:{path}"], check=False, capture=True)
+    return res.stdout if res.returncode == 0 else None
+
+
+def retired_files(
+    ref: str, paths: list[str], pkg: str, dist: str
+) -> tuple[list[str], list[str]]:
+    """Governance files the template retired: ``(to_remove, kept_modified)``.
+
+    ``git checkout <ref> -- <path>`` adds and updates, but never deletes: a skill
+    the template removed would stay live in every project that syncs. A tracked
+    file under a governance path that ``ref`` no longer has is removed only when
+    its content is one the template published (as is, or with the package rename
+    ``make init`` applied). A project's own file never matches and is never
+    touched; a retired file the project edited is kept and reported.
+    """
+    tracked = run(["git", "ls-files", "-z", "--", *paths], capture=True).stdout
+    at_ref = set(
+        run(
+            ["git", "ls-tree", "-r", "--name-only", "-z", ref, "--", *paths],
+            capture=True,
+        ).stdout.split("\0")
+    )
+    gone = [p for p in tracked.split("\0") if p and p not in at_ref]
+    if not gone:
+        return [], []
+    versions = template_versions()
+    remove: list[str] = []
+    kept: list[str] = []
+    for path in gone:
+        local_file = REPO_ROOT / path
+        if not local_file.is_file():
+            continue
+        local = local_file.read_text(encoding="utf-8", errors="replace")
+        shipped = False
+        for version in versions:
+            blob = _blob(version, path)
+            if blob is None:
+                continue
+            shipped = True
+            if local in (blob, rewrite_text(blob, pkg, dist)[0]):
+                remove.append(path)
+                break
+        else:
+            if shipped:
+                kept.append(path)
+    return remove, kept
+
+
 def reapply_rename(paths: list[str], pkg: str, dist: str) -> int:
     """Re-apply this project's package rename to the pulled files.
 
@@ -244,6 +310,9 @@ def main(argv: list[str] | None = None) -> int:
         f"🎯 Syncing governance from {'tag' if is_tag else 'ref'} {ref} ({len(paths)} paths)"
     )
 
+    pkg, dist = detect_package()
+    remove, kept = retired_files(ref, paths, pkg, dist)
+
     if args.preview:
         print(
             "\n🔍 PREVIEW — incoming governance changes (HEAD → ref), nothing written:\n"
@@ -252,14 +321,22 @@ def main(argv: list[str] | None = None) -> int:
             ["git", "--no-pager", "diff", "--stat", f"HEAD..{ref}", "--", *paths],
             check=False,
         )
+        for path in remove:
+            print(f"  - retired by the template, would be removed: {path}")
+        for path in kept:
+            print(f"  ! retired by the template, edited here, would be kept: {path}")
         return 0
 
     # Pull only the governance paths from the ref into the working tree + index.
     for p in paths:
         run(["git", "checkout", ref, "--", p])
     print(f"  ✓ checked out {len(paths)} governance paths")
+    if remove:
+        run(["git", "rm", "-q", "--", *remove])
+        print(f"  ✓ removed {len(remove)} file(s) the template retired")
+    for path in kept:
+        print(f"  ⚠️  retired by the template but edited here, kept: {path}")
 
-    pkg, dist = detect_package()
     rewritten = reapply_rename(paths, pkg, dist)
     if rewritten:
         print(f"  ✓ re-applied package rename ({pkg}) to {rewritten} file(s)")

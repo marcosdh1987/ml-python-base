@@ -27,12 +27,13 @@ Native skills are discovered from `.claude/skills/` (symlinks refreshed with
 | Skill | Why |
 |---|---|
 | `plan_and_execute_feature` | New feature from scratch — `mode: full` for the plan; `mode: execute_only` for each scoped module implementation |
-| `create_domain_contract` | Game loop, state machine, input handler are discrete application-layer use cases (`contract_type: use_case`) |
-| `generate_e2e_tests` | Keyboard-driven flow needs end-to-end test coverage (simulate keypress → assert state) |
-| `generate_implementation_docs` | CI docs-quality rule blocks any `src/` change without a matching `docs/` update |
-| `validate_module_structure` | Final review: verify domain/application/infra layers don't bleed into each other |
+| `implementer` agent | Game loop, state machine, input handler are discrete application-layer use cases |
+| `tester` agent | Keyboard-driven flow needs end-to-end test coverage (simulate keypress → assert state) |
+| `documenter` agent | CI docs-quality rule blocks any `src/` change without a matching `docs/` update |
+| `reviewer` agent | Final review: verify domain/application/infra layers don't bleed into each other |
 
-`create_domain_contract` with `contract_type: repository` is unused (no persistence). `generate_migration_plan` is skipped (greenfield).
+No repository interface is needed (no persistence). `generate_migration_plan` is skipped (greenfield).
+Before 2.6.0 the four agent rows were separate skills (ADR-0006).
 
 ### Agents involved (real sub-agent delegation)
 

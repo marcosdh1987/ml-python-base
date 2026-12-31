@@ -23,14 +23,15 @@ from ml_python_base.skills_sync.routing import MODE_LOCAL_MODEL, route
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCENARIOS_PATH = Path(__file__).with_name("scenarios.toml")
+# 2.6.0 (ADR-0006) retired the only optional and hidden skills, so no scenario
+# can carry the "specialist" or "hidden" tags; the visibilities themselves stay
+# supported by the engine and are covered by tests/skills_sync.
 REQUIRED_TAGS = {
     "positive",
     "negative",
     "overlap",
     "legacy",
     "small-model",
-    "specialist",
-    "hidden",
 }
 
 REGISTRY = load_registry(REPO_ROOT / "adapters/registry.toml")
@@ -123,9 +124,28 @@ def test_small_model_scenarios_land_on_skills_with_a_small_model_path() -> None:
         assert by_name[decision.skill].meta.small_model_path, scenario["id"]
 
 
-def test_developer_catalog_is_materially_smaller_than_the_flat_list() -> None:
-    """The definition of done: fewer names to know, no capability removed."""
-    discoverable = len(VIEW.discoverable)
+RETIRED_IN_2_6_0 = {
+    "create_domain_contract",
+    "executing-plans",
+    "finishing-a-development-branch",
+    "generate_e2e_tests",
+    "generate_implementation_docs",
+    "refactor_to_clean_architecture",
+    "subagent-driven-development",
+    "using-git-worktrees",
+    "validate_module_structure",
+}
+
+
+def test_catalog_carries_only_what_earned_its_place() -> None:
+    """ADR-0006: few names to know, and every retired name still resolves.
+
+    No size bound on the whole catalog: a project built from this template adds
+    its own skills, and its inherited suite must stay green.
+    """
     assert len(VIEW.entrypoints) <= 9
-    assert len(VIEW.entrypoints) * 2 <= discoverable
-    assert discoverable + len(VIEW.hidden) >= 25  # nothing materially removed
+    alias_names = {alias.name for alias in VIEW.aliases}
+    live = {skill.name for skill in SKILLS if not skill.meta.is_legacy}
+    for name in RETIRED_IN_2_6_0:
+        assert name in alias_names, name
+        assert name not in live, name
