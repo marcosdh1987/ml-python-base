@@ -36,6 +36,7 @@ The `/adr` slash command (Claude Code) scaffolds a new record from the template.
 - [0003 — A project carries a harness level, not the whole catalog](0003-a-project-carries-a-harness-level-not-the-whole-catalog.md)
 - [0004 — Memory records attempts, not only conclusions](0004-memory-records-attempts-not-only-conclusions.md)
 - [0005 — Declare functional checks in Markdown and report a status for each](0005-declare-functional-checks-in-markdown-and-report-a-status.md)
+- [0006 — Carry only the skills that earned their place](0006-carry-only-the-skills-that-earned-their-place.md)
 
 ## Why ADRs exist
 

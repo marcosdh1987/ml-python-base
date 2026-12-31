@@ -29,6 +29,8 @@ not re-derive it. Keeps `memory/` a living, trustworthy asset.
 ## Required Input
 
 - The change or task just completed (diff, branch, or summary).
+- The review threads of its pull request, when there is one (`gh pr view
+  --comments`): a comment the author acted on is a lesson someone else may need.
 - Notable surprises, gotchas, decisions, or new conventions encountered.
 
 ## Output Format
@@ -54,5 +56,7 @@ not re-derive it. Keeps `memory/` a living, trustworthy asset.
    before checking), what it was compared against, `Observed`, and the context.
    Open a new problem when it has happened at least twice, or when a fix that was
    expected to work did not hold.
-6. If a significant, hard-to-reverse decision was made, recommend writing an ADR.
-7. Keep all artifacts in English.
+6. If `memory/learnings.md` holds a `Pending` attempt that this work observed, set
+   its status (`Confirmed`, `Refuted` or `Inconclusive`) and fill `Observed`.
+7. If a significant, hard-to-reverse decision was made, recommend writing an ADR.
+8. Keep all artifacts in English.

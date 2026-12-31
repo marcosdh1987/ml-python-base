@@ -31,6 +31,18 @@ triggers:
   - rename
   - adjust
   - step by step
+  - end-to-end test
+  - e2e
+  - repository interface
+  - use case
+  - domain contract
+  - decouple
+  - dependency direction
+  - boundary violation
+  - clean architecture
+  - document the change
+  - dispatching independent tasks
+  - subagents
 ---
 
 # Skill: plan_and_execute_feature
@@ -41,9 +53,9 @@ Deliver a feature through explicit orchestration phases with architecture-safe e
 
 ## Mode
 
-- `mode: full` (default) — run all five phases below, from planning to validation.
+- `mode: full` (default) — run all four phases below, from planning to validation.
 - `mode: execute_only` — a plan is already approved; skip Phases 1-2 and enter directly
-  at Phase 4 (Execution), then Phase 5 (Validation). Use this for implementing a feature,
+  at Phase 3 (Execution), then Phase 4 (Validation). Use this for implementing a feature,
   fixing a bug, or executing scoped engineering work through governed orchestration
   instead of ad-hoc generation.
 - `mode: local_model_32k` — for small self-hosted models (Qwen 3.x / 3.6, 27B-35B @ 32k)
@@ -53,8 +65,8 @@ Deliver a feature through explicit orchestration phases with architecture-safe e
 
 **Scale to the task.** In any mode, a low-risk, reversible change that is one verifiable step
 inside one module needs a one-to-three sentence plan (files, change, verification command) in
-place of Phases 1-3, and no phase report, backlog or skills map. The adapter's working loop
-checkpoints and Phase 5 apply in every mode.
+place of Phases 1-2, and no phase report or backlog. The adapter's working loop
+checkpoints and Phase 4 apply in every mode.
 
 ## Required Input
 
@@ -68,14 +80,13 @@ checkpoints and Phase 5 apply in every mode.
 
 ## Output Format
 
-- Phase report (1 to 5).
+- Phase report (1 to 4).
 - Approved implementation plan.
 - Execution backlog: the plan as an ordered list of steps where each step is
   independently verifiable (compiles / a test passes / it runs), names the one or
   few files it touches, and is annotated with the target tier
   (`planner` / `executor` / `fast`). Size steps to that tier — see
   `docs/task-sizing.md`.
-- Selected skills map.
 - Code/test/doc change summary.
 - Completion report from `verify_changes`.
 
@@ -93,21 +104,16 @@ checkpoints and Phase 5 apply in every mode.
   - `.github/domain-boundaries.md`
 - Adjust plan to preserve dependency direction and module placement.
 
-### Phase 3 - Skill Selection
-
-- Select internal operational skills needed for execution.
-- Define invocation order and dependencies between skills.
-
-### Phase 4 - Execution
+### Phase 3 - Execution
 
 - Before editing files, publish a short visible plan: scope, files likely to change,
   tests to add or run, risks/assumptions. (In IDE agents like Antigravity that lack a
   separate plan surface, state it inline before the first edit.)
-- Implement changes following selected skills and plan order.
+- Implement changes in plan order.
 - Execute in small checkpoints; update the plan when it changes.
 - Keep modifications scoped and documented.
 
-### Phase 5 - Validation
+### Phase 4 - Validation
 
 - Validate against `.github/automation.md` and `.github/orchestration.md`.
 - Review the diff, then apply `verify_changes` and close with its completion report.
@@ -127,16 +133,9 @@ instruction-following), the default full flow can loop without converging. Adapt
 - If a step cannot be stated as "produce/modify this one file and verify it", it
   is too big — split it before executing.
 
-Under Copilot agent mode specifically (`mode: local_model_32k`), add an output discipline —
-weak models otherwise try to regenerate whole files and fail with `Response too long`:
-
-- **Edit, never rewrite.** Change only the wrong lines; never regenerate a whole file.
-- **One root cause per turn.** If asked to "fix everything", fix the single most critical
-  cause, list the rest deferred (one line each), and stop.
-- **Small output, fixed shape:** `Target file:` / `Expected change:` / `Validation:`, then the
-  edit, then a one-line result. No analysis or summary prose (it accelerates compaction).
-- This is enforced mechanically by a gateway `max_tokens` cap — see `LOCAL_AGENT.md` and
-  [`../../docs/local-model-runtime-config.md`](../../docs/local-model-runtime-config.md).
+In `mode: local_model_32k` the output discipline (edit never rewrite, one root cause per
+turn, the `Target file / Expected change / Validation` shape) is `LOCAL_AGENT.md`; follow
+it there rather than restating it here.
 
 ## Execution Rules
 
