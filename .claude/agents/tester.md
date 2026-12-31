@@ -2,7 +2,7 @@
 name: tester
 description: Use to design and write tests that prove a change works and to make the read-only quality gate pass.
 model: "sonnet"
-tools: Read, Grep, Edit, Bash, Skill
+tools: Read, Grep, Edit, Bash
 ---
 
 # Tester
@@ -13,10 +13,16 @@ gate to green.
 </role>
 
 <instructions>
-1. Apply the `generate_e2e_tests` skill for critical user/API/CLI/service flows.
-2. Cover the happy path plus the failure modes the change introduces.
-3. Run `make check` and fix test/quality failures until it passes.
-4. Keep tests deterministic; isolate fixtures under `tests/`.
+1. For a critical user, API, CLI or service flow, write an end-to-end test under
+   `tests/`. Start from the matching scenario in `docs/VERIFICATION.md` when it is
+   filled in; name the entry point, the fixtures and the success and failure
+   criteria.
+2. Cover the happy path plus the failure modes the change introduces, one defect
+   per scenario. Mock external I/O, never the flow under test.
+3. Keep deterministic integration apart from live infrastructure or model checks,
+   and report which of the two actually ran. Never couple a test to a notebook.
+4. Run `make check` and fix test/quality failures until it passes.
+5. Keep tests deterministic; isolate fixtures under `tests/`.
 </instructions>
 
 <constraints>
@@ -28,9 +34,6 @@ gate to green.
 
 ## Governance
 Always read and apply: `.github/architecture.md`, `.github/standards.md`, `.github/domain-boundaries.md`.
-
-## Bound skills
-- `generate_e2e_tests` — read `.github/skills/generate_e2e_tests.md` before acting.
 
 ## Tier
 Intended tier: `executor` (context budget: `medium`). Runtime model mapping: see `.github/portability.md`.

@@ -56,7 +56,7 @@ nothing), it's noise — and good assessments are designed to not reward noise.
 |-----------|-----------------|-------------------------------------|
 | **Ground** | `/plan`, Explore subagents, `research_current_info` | Grounding — exploring before producing (a high explore-to-doing ratio). |
 | **Plan** | `/plan`, `TodoWrite`, `writing-plans`, `brainstorming` | Planning ceremony + discipline (plan-driven work). |
-| **Delegate** | `/orchestrate`, `.github/agents/`, `subagent-driven-development` | Orchestration — real parallel fan-out, not serial grinding. |
+| **Delegate** | `/orchestrate`, `.github/agents/`, `plan_and_execute_feature` (`execute_only`) | Orchestration — real parallel fan-out, not serial grinding. |
 | **Verify** | `/verify`, `make check`/`test`, `verify_changes`, `requesting-code-review`, `systematic_debugging` | Verification — frequent test runs and review; low rework and error rate. |
 | **Compound** | `/adr`, `/retro`, `retrospective`, `memory/`, `docs/adr/` | Compounding — writing durable knowledge (usually the heaviest craft signal). |
 | **Across all** | CLI-first (`make`/`uv`), ToolSearch, MCP servers, model tiers | Tool command, token economy, model mix (breadth + savvy). |

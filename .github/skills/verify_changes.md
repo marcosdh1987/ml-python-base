@@ -21,6 +21,9 @@ triggers:
   - functional verification
   - exercise the behavior
   - before merging
+  - done with the branch
+  - finish the branch
+  - open a pull request
 ---
 
 # Skill: verify_changes
@@ -51,8 +54,8 @@ quality bar. Verification observes; it does not mutate the tree.
    those are required. Without one, exercise what changed through its real interface
    with the narrowest check: import, CLI run, HTTP request, browser flow, small-sample
    pipeline run, agent run with a stubbed model, or MCP tool call. Patterns per project
-   type: `docs/functional-verification.md`, when present. Use `generate_e2e_tests` when
-   the flow deserves a permanent test.
+   type: `docs/functional-verification.md`, when present. When the flow deserves a
+   permanent test, write it under `tests/` (the `tester` agent's rules).
 4. **A blocked check stops only itself.** Run every other check you can, then report.
 5. **Safety.** Use an isolated, authorized environment and test data; nothing
    destructive, nothing in production. Run commands from the repo's own reviewed

@@ -211,24 +211,6 @@ triggers = [
     "greenfield", "multi-tenant", "from scratch", "new platform", "new service",
 ]
 
-[skill.executing-plans]
-family = "planning-execution"
-visibility = "internal"
-profile = "core"
-summary = "Execute a written plan in a separate session with review checkpoints (no subagents)"
-triggers = ["execute the written plan", "separate session", "docs/superpowers/plans"]
-
-[skill.finishing-a-development-branch]
-family = "git-delivery"
-visibility = "internal"
-profile = "core"
-risk = "git-mutating"
-summary = "Close a finished branch: verify tests, then present merge / PR / keep / discard options to the user"
-triggers = [
-    "finish the branch", "merge or pr", "open a pull request", "create a pr",
-    "done with the branch", "integrate the work", "ready to merge",
-]
-
 [skill.requesting-code-review]
 family = "quality-testing-debugging"
 visibility = "developer"
@@ -240,44 +222,12 @@ triggers = [
     "request review", "second pair of eyes", "before merging",
 ]
 
-[skill.subagent-driven-development]
-family = "planning-execution"
-visibility = "internal"
-profile = "core"
-summary = "Execute a plan with one fresh subagent per task and a two-stage review (spec, then quality)"
-triggers = ["subagent", "subagents", "parallel tasks", "dispatch", "independent tasks"]
-
 [skill.test-driven-development]
 family = "quality-testing-debugging"
 visibility = "internal"
 profile = "core"
 summary = "Write the failing test first, watch it fail, then the minimal code to pass"
 triggers = ["tdd", "test first", "write the test first", "failing test first", "red green refactor", "regression test"]
-
-[skill.ui-ux-pro-max]
-family = "specialist"
-visibility = "optional"
-profile = "frontend"
-summary = "Any UI/UX request — landing pages, dashboards, components, CSS/Tailwind/React styling, palettes, typography, accessibility"
-triggers = [
-    "ui", "ux", "landing page", "dashboard design", "css", "tailwind",
-    "react component", "color palette", "typography", "design system", "responsive layout",
-]
-
-[skill.using-git-worktrees]
-family = "git-delivery"
-visibility = "internal"
-profile = "core"
-risk = "git-mutating"
-summary = "Work in an isolated worktree: prefer the platform's native tool, fall back to git worktree"
-triggers = ["worktree", "isolated workspace", "separate checkout", "isolate the branch"]
-
-[skill.writing-clearly-and-concisely]
-family = "documentation-memory"
-visibility = "optional"
-profile = "core"
-summary = "Apply Strunk's rules to prose humans will read: docs, messages, reports, UI text"
-triggers = ["rewrite this prose", "clearer wording", "make it concise", "tighten the writing", "commit message wording", "documentation prose"]
 
 [skill.writing-plans]
 family = "planning-execution"
@@ -304,12 +254,50 @@ replacement = "plan_and_execute_feature"
 note = "Use `mode: execute_only`."
 
 [alias.create_use_case]
-replacement = "create_domain_contract"
-note = "Use `contract_type: use_case`."
+replacement = "plan_and_execute_feature"
+note = "The contract rules now live in the `implementer` agent (2.6.0); model the use case there."
 
 [alias.create_repository_interface]
-replacement = "create_domain_contract"
-note = "Use `contract_type: repository`."
+replacement = "plan_and_execute_feature"
+note = "The contract rules now live in the `implementer` agent (2.6.0); model the repository interface there."
+
+# 2.6.0 skills cut (ADR-0006): retired names that still resolve.
+
+[alias.executing-plans]
+replacement = "plan_and_execute_feature"
+note = "Use `mode: execute_only`; same job, one governed skill (2.6.0)."
+
+[alias.subagent-driven-development]
+replacement = "plan_and_execute_feature"
+note = "Use `mode: execute_only`; for delegation use the `orchestrator` agent (`/orchestrate`) (2.6.0)."
+
+[alias.finishing-a-development-branch]
+replacement = "verify_changes"
+note = "Verify, then hand the prepared git and PR commands to the user, as the git-actions policy requires (2.6.0)."
+
+[alias.using-git-worktrees]
+replacement = "plan_and_execute_feature"
+note = "Use the harness's native worktree support when isolation is needed (2.6.0)."
+
+[alias.validate_module_structure]
+replacement = "requesting-code-review"
+note = "Its placement and dependency-direction checks now live in the `reviewer` agent (2.6.0)."
+
+[alias.generate_e2e_tests]
+replacement = "verify_changes"
+note = "Its end-to-end test rules now live in the `tester` agent (2.6.0)."
+
+[alias.generate_implementation_docs]
+replacement = "plan_and_execute_feature"
+note = "Its documentation rules now live in the `documenter` agent (2.6.0)."
+
+[alias.create_domain_contract]
+replacement = "plan_and_execute_feature"
+note = "Its use-case and repository-contract rules now live in the `implementer` agent (2.6.0)."
+
+[alias.refactor_to_clean_architecture]
+replacement = "plan_and_execute_feature"
+note = "Its boundary-refactor rules now live in the `implementer` agent (2.6.0)."
 
 # --- Policies projected over skills --------------------------------------------
 # A policy is rendered into every adapter file and, for the skills in
@@ -323,10 +311,6 @@ summary = "Agents may recommend git actions and prepare commands, diffs, commit 
 doc = ".github/standards.md"
 applies_to = [
     "brainstorming",
-    "executing-plans",
-    "finishing-a-development-branch",
-    "subagent-driven-development",
-    "using-git-worktrees",
     "writing-plans",
 ]
 
@@ -343,19 +327,7 @@ applies_to = [
 upstream = "https://github.com/obra/superpowers"
 license = "MIT"
 
-[external_skill.executing-plans]
-upstream = "https://github.com/obra/superpowers"
-license = "MIT"
-
-[external_skill.finishing-a-development-branch]
-upstream = "https://github.com/obra/superpowers"
-license = "MIT"
-
 [external_skill.requesting-code-review]
-upstream = "https://github.com/obra/superpowers"
-license = "MIT"
-
-[external_skill.subagent-driven-development]
 upstream = "https://github.com/obra/superpowers"
 license = "MIT"
 
@@ -363,20 +335,6 @@ license = "MIT"
 upstream = "https://github.com/obra/superpowers"
 license = "MIT"
 
-[external_skill.using-git-worktrees]
-upstream = "https://github.com/obra/superpowers"
-license = "MIT"
-
 [external_skill.writing-plans]
 upstream = "https://github.com/obra/superpowers"
 license = "MIT"
-
-[external_skill.ui-ux-pro-max]
-upstream = "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
-license = "MIT"
-
-# Upstream ships no LICENSE file; the Public Domain dedication is stated in its
-# README. The bundled reference text is Strunk (1918) via Project Gutenberg.
-[external_skill.writing-clearly-and-concisely]
-upstream = "https://github.com/obra/the-elements-of-style"
-license = "Public Domain"

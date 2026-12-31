@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import subprocess
+import tomllib
 from pathlib import Path
 from types import ModuleType
 
@@ -277,6 +278,17 @@ def test_init_selects_full_on_request(mini_repo: Path) -> None:
     _with_levels(mini_repo)
     assert _run(mini_repo, "--level", "full") == 0
     assert 'level = "full"' in (mini_repo / "harness.toml").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("level", ["minimal", "full"])
+def test_init_drops_bootstrap_project_at_every_level(
+    mini_repo: Path, level: str
+) -> None:
+    """ADR-0006: bootstrap_project only serves a fresh clone of the template."""
+    _with_levels(mini_repo)
+    assert _run(mini_repo, "--level", level) == 0
+    selection = tomllib.loads((mini_repo / "harness.toml").read_text(encoding="utf-8"))
+    assert selection["skills"]["exclude"] == ["bootstrap_project"]
 
 
 def test_an_unknown_level_fails_before_any_rewrite(mini_repo: Path) -> None:

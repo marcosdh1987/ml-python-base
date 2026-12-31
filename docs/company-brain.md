@@ -43,8 +43,8 @@ first one's context** — then the shared parts are moved (not copied) there.
 
 ## The bootstrap skill
 
-`bootstrap_company_brain` (in `.github/skills/`) instantiates and populates a brain
-for a new organization: it mines real sources first (repos, docs, configs),
+`bootstrap_company_brain` lives in `company-brain-template` itself (moved out of this
+template in 2.6.0, ADR-0006). It instantiates and populates a brain for a new organization: it mines real sources first (repos, docs, configs),
 interviews humans only for the gaps, and never invents domain facts. Run it from
 any supported tool against a fresh clone of `company-brain-template`.
 

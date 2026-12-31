@@ -29,12 +29,8 @@ sync date — is recorded in `skills-lock.json`.
 Vendored skills:
 
     .github/skills-external/brainstorming/
-    .github/skills-external/executing-plans/
-    .github/skills-external/finishing-a-development-branch/
     .github/skills-external/requesting-code-review/
-    .github/skills-external/subagent-driven-development/
     .github/skills-external/test-driven-development/
-    .github/skills-external/using-git-worktrees/
     .github/skills-external/writing-plans/
 
 MIT License
@@ -60,60 +56,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------------------
-2. UI/UX Pro Max
---------------------------------------------------------------------------------
-
-    Upstream: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
-    License:  MIT
-    Copyright (c) 2024 Next Level Builder
-
-Vendored skill:
-
-    .github/skills-external/ui-ux-pro-max/
-
-MIT License
-
-Copyright (c) 2024 Next Level Builder
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
---------------------------------------------------------------------------------
-3. The Elements of Style
---------------------------------------------------------------------------------
-
-    Upstream: https://github.com/obra/the-elements-of-style
-    License:  Public Domain (declared by the upstream project)
-    Author:   Jesse Vincent (skill), William Strunk Jr. (source text)
-
-Vendored skill:
-
-    .github/skills-external/writing-clearly-and-concisely/
-
-The upstream project declares itself Public Domain. Its bundled reference text,
-`elements-of-style.md`, is the 1918 edition of William Strunk Jr.'s "The Elements
-of Style", sourced from Project Gutenberg and in the public domain.
-
-Note: the upstream repository ships no LICENSE file; the Public Domain
-dedication is stated in its README. Re-verify before relying on it in a context
-where a formal license grant is required.
-
---------------------------------------------------------------------------------
 Not third-party
 --------------------------------------------------------------------------------
 
@@ -121,3 +63,9 @@ The two first-party skills that used to live under `.github/skills-external/`
 (`source-command-retro`, `source-command-verify`) were retired in skills catalog v3;
 their names resolve to the governed `retrospective` and `verify_changes` skills
 (see `adapters/registry.toml` `[alias.*]`).
+
+Release 2.6.0 (ADR-0006) stopped redistributing `executing-plans`,
+`finishing-a-development-branch`, `subagent-driven-development` and
+`using-git-worktrees` (Superpowers), `ui-ux-pro-max` (UI/UX Pro Max) and
+`writing-clearly-and-concisely` (The Elements of Style). They remain available from
+their upstream repositories.

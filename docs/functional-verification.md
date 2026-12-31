@@ -15,8 +15,8 @@ functional checks and how an agent reports them. The rules live in one place, th
 3. Delete the `Status: TEMPLATE` line. Agents skip the file until you do.
 
 When a scenario needs more than one line of shell, put it in a Make target or a test
-and name that. A scenario that should run on every change belongs in `tests/`; use
-the `generate_e2e_tests` skill.
+and name that. A scenario that should run on every change belongs in `tests/`, written
+with the `tester` agent's rules.
 
 ## Patterns per project type
 

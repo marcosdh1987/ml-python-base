@@ -23,12 +23,17 @@
 # It also carries writing-plans, which the operating playbook and /plan name.
 # 16 of 25 skills were never invoked.
 #
+# 2.6.0 adds address_review. A 2026-12-31 review of a client team's two
+# repositories found its reply marker on 71 review comments from 4 people, and
+# local sessions show 12 more (ADR-0006).
+#
 # Quality first: minimal is the default to carry, not a claim that the rest is
 # useless. Shrink it further only on evidence that nothing is lost.
 
 [level.minimal]
-description = "The working loop real projects use: plan, debug, verify, research, review."
+description = "The working loop real projects use: plan, debug, verify, research, review, act on review comments."
 skills = [
+    "address_review",
     "brainstorm_quick",
     "plan_and_execute_feature",
     "requesting-code-review",

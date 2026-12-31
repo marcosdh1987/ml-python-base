@@ -4,7 +4,7 @@
 > and `adapters/registry.toml`. Do not edit by hand — `make check-sync` fails on drift.
 > Human guide: `docs/skills-guide.md`.
 
-25 discoverable skills (9 developer entrypoints, 13 internal primitives, 3 optional), 1 hidden, 5 legacy names mapped to replacements.
+13 discoverable skills (9 developer entrypoints, 4 internal primitives, 0 optional), 0 hidden, 14 legacy names mapped to replacements.
 
 ## I want to…
 
@@ -43,17 +43,8 @@ Composed by the entrypoints. Invoke one directly only when the task is exactly t
 | Skill | Family | Profile | Kind | Summary |
 |---|---|---|---|---|
 | `address_review` | documentation-memory | core | internal | Act on a PR's review threads and turn each generalisable comment into a memory/ entry in the same PR |
-| `create_domain_contract` | architecture-contracts | core | internal | Define a typed use case or repository interface with clean-architecture boundaries |
-| `executing-plans` | planning-execution | core | external | Execute a written plan in a separate session with review checkpoints (no subagents) |
-| `finishing-a-development-branch` | git-delivery | core | external | Close a finished branch: verify tests, then present merge / PR / keep / discard options to the user |
-| `generate_e2e_tests` | quality-testing-debugging | core | internal | End-to-end tests for a critical user, API, CLI or service flow |
-| `generate_implementation_docs` | documentation-memory | core | internal | Write or update the `docs/` page for a completed change: what, why, how verified |
-| `refactor_to_clean_architecture` | architecture-contracts | core | internal | Realign a module's dependency direction and boundaries, behavior preserved |
 | `retrospective` | documentation-memory | core | internal | Persist durable, non-obvious learnings into `memory/` and flag ADR-worthy decisions |
-| `subagent-driven-development` | planning-execution | core | external | Execute a plan with one fresh subagent per task and a two-stage review (spec, then quality) |
 | `test-driven-development` | quality-testing-debugging | core | external | Write the failing test first, watch it fail, then the minimal code to pass |
-| `using-git-worktrees` | git-delivery | core | external | Work in an isolated worktree: prefer the platform's native tool, fall back to git worktree |
-| `validate_module_structure` | architecture-contracts | core | internal | Check module placement and dependency direction against governance |
 | `writing-plans` | planning-execution | core | external | Turn an approved spec into a bite-sized implementation plan with exact files, code and checks |
 
 ## Optional / specialist
@@ -62,17 +53,6 @@ Available behind a profile; listed after the core catalog in every adapter.
 
 | Skill | Family | Profile | Kind | Summary |
 |---|---|---|---|---|
-| `create_mle_agent_package` | architecture-contracts | python-ml | internal | Spec and file plan for a pip-installable, provider-agnostic MLE agent package |
-| `ui-ux-pro-max` | specialist | frontend | external | Any UI/UX request — landing pages, dashboards, components, CSS/Tailwind/React styling, palettes, typography, accessibility |
-| `writing-clearly-and-concisely` | documentation-memory | core | external | Apply Strunk's rules to prose humans will read: docs, messages, reports, UI text |
-
-## Hidden
-
-Projected natively (usable when named explicitly) but never listed for discovery.
-
-| Skill | Family | Profile | Kind | Summary |
-|---|---|---|---|---|
-| `bootstrap_company_brain` | lifecycle | company-context | internal | Populate a company-brain-template clone from real sources and interviews |
 
 ## Legacy names
 
@@ -80,11 +60,20 @@ Not projected into any native view. An agent asked for one of these uses the rep
 
 | Old name | Use instead | Note |
 |---|---|---|
-| `create_repository_interface` | `create_domain_contract` | Use `contract_type: repository`. |
-| `create_use_case` | `create_domain_contract` | Use `contract_type: use_case`. |
+| `create_domain_contract` | `plan_and_execute_feature` | Its use-case and repository-contract rules now live in the `implementer` agent (2.6.0). |
+| `create_repository_interface` | `plan_and_execute_feature` | The contract rules now live in the `implementer` agent (2.6.0); model the repository interface there. |
+| `create_use_case` | `plan_and_execute_feature` | The contract rules now live in the `implementer` agent (2.6.0); model the use case there. |
 | `execute_engineering_task` | `plan_and_execute_feature` | Use `mode: execute_only`. |
+| `executing-plans` | `plan_and_execute_feature` | Use `mode: execute_only`; same job, one governed skill (2.6.0). |
+| `finishing-a-development-branch` | `verify_changes` | Verify, then hand the prepared git and PR commands to the user, as the git-actions policy requires (2.6.0). |
+| `generate_e2e_tests` | `verify_changes` | Its end-to-end test rules now live in the `tester` agent (2.6.0). |
+| `generate_implementation_docs` | `plan_and_execute_feature` | Its documentation rules now live in the `documenter` agent (2.6.0). |
+| `refactor_to_clean_architecture` | `plan_and_execute_feature` | Its boundary-refactor rules now live in the `implementer` agent (2.6.0). |
 | `source-command-retro` | `retrospective` | First-party mirror of the `/retro` command; superseded by the governed skill. |
 | `source-command-verify` | `verify_changes` | First-party mirror of the `/verify` command; superseded by the governed skill. |
+| `subagent-driven-development` | `plan_and_execute_feature` | Use `mode: execute_only`; for delegation use the `orchestrator` agent (`/orchestrate`) (2.6.0). |
+| `using-git-worktrees` | `plan_and_execute_feature` | Use the harness's native worktree support when isolation is needed (2.6.0). |
+| `validate_module_structure` | `requesting-code-review` | Its placement and dependency-direction checks now live in the `reviewer` agent (2.6.0). |
 
 ## Routing rules
 
@@ -99,7 +88,7 @@ Not projected into any native view. An agent asked for one of these uses the rep
 Projected into the native `SKILL.md` of each listed skill (ahead of the vendor body) and stated in every adapter file.
 
 - **Git actions are recommendations** (`git-actions`) — Agents may recommend git actions and prepare commands, diffs, commit messages and PR text. They MUST NOT run `git commit`, `git push`, merge, rebase, or delete branches unless the user explicitly asks for that exact action in the current session; where a skill step says commit/push/merge, hand the prepared command to the user instead. See `.github/standards.md`.
-  Applies to: `brainstorming`, `executing-plans`, `finishing-a-development-branch`, `subagent-driven-development`, `using-git-worktrees`, `writing-plans`.
+  Applies to: `brainstorming`, `writing-plans`.
 
 ## Small or self-hosted model path
 
@@ -111,24 +100,18 @@ Skills with an explicit small-context mode: `brainstorm_quick`, `plan_and_execut
 
 | Family | Skills |
 |---|---|
-| lifecycle | `bootstrap_project`, `bootstrap_company_brain` |
+| lifecycle | `bootstrap_project` |
 | ideation | `brainstorm_quick`, `brainstorming` |
-| planning-execution | `generate_migration_plan`, `plan_and_execute_feature`, `executing-plans`, `subagent-driven-development`, `writing-plans` |
-| architecture-contracts | `create_domain_contract`, `refactor_to_clean_architecture`, `validate_module_structure`, `create_mle_agent_package` |
-| quality-testing-debugging | `requesting-code-review`, `systematic_debugging`, `verify_changes`, `generate_e2e_tests`, `test-driven-development` |
-| documentation-memory | `address_review`, `generate_implementation_docs`, `retrospective`, `writing-clearly-and-concisely` |
-| git-delivery | `finishing-a-development-branch`, `using-git-worktrees` |
+| planning-execution | `generate_migration_plan`, `plan_and_execute_feature`, `writing-plans` |
+| quality-testing-debugging | `requesting-code-review`, `systematic_debugging`, `verify_changes`, `test-driven-development` |
+| documentation-memory | `address_review`, `retrospective` |
 | research | `research_current_info` |
-| specialist | `ui-ux-pro-max` |
 
 ## Profiles
 
 | Profile | Skills |
 |---|---|
-| core | `bootstrap_project`, `brainstorm_quick`, `brainstorming`, `generate_migration_plan`, `plan_and_execute_feature`, `requesting-code-review`, `research_current_info`, `systematic_debugging`, `verify_changes`, `address_review`, `create_domain_contract`, `executing-plans`, `finishing-a-development-branch`, `generate_e2e_tests`, `generate_implementation_docs`, `refactor_to_clean_architecture`, `retrospective`, `subagent-driven-development`, `test-driven-development`, `using-git-worktrees`, `validate_module_structure`, `writing-plans`, `writing-clearly-and-concisely` |
-| python-ml | `create_mle_agent_package` |
-| frontend | `ui-ux-pro-max` |
-| company-context | `bootstrap_company_brain` |
+| core | `bootstrap_project`, `brainstorm_quick`, `brainstorming`, `generate_migration_plan`, `plan_and_execute_feature`, `requesting-code-review`, `research_current_info`, `systematic_debugging`, `verify_changes`, `address_review`, `retrospective`, `test-driven-development`, `writing-plans` |
 
 ## Full table
 
@@ -144,22 +127,9 @@ Skills with an explicit small-context mode: `brainstorm_quick`, `plan_and_execut
 | `systematic_debugging` | quality-testing-debugging | developer | core | internal | stable | writes-files | yes | yes | — | — |
 | `verify_changes` | quality-testing-debugging | developer | core | internal | stable | read-only | yes | yes | — | — |
 | `address_review` | documentation-memory | internal | core | internal | experimental | network | yes | no | — | — |
-| `create_domain_contract` | architecture-contracts | internal | core | internal | stable | writes-files | yes | no | — | — |
-| `executing-plans` | planning-execution | internal | core | external | stable | writes-files | yes | no | git-actions | — |
-| `finishing-a-development-branch` | git-delivery | internal | core | external | stable | git-mutating | yes | no | git-actions | — |
-| `generate_e2e_tests` | quality-testing-debugging | internal | core | internal | stable | writes-files | yes | no | — | — |
-| `generate_implementation_docs` | documentation-memory | internal | core | internal | stable | writes-files | yes | no | — | — |
-| `refactor_to_clean_architecture` | architecture-contracts | internal | core | internal | stable | writes-files | yes | no | — | — |
 | `retrospective` | documentation-memory | internal | core | internal | stable | writes-files | yes | no | — | — |
-| `subagent-driven-development` | planning-execution | internal | core | external | stable | writes-files | yes | no | git-actions | — |
 | `test-driven-development` | quality-testing-debugging | internal | core | external | stable | writes-files | yes | no | — | — |
-| `using-git-worktrees` | git-delivery | internal | core | external | stable | git-mutating | yes | no | git-actions | — |
-| `validate_module_structure` | architecture-contracts | internal | core | internal | stable | read-only | yes | no | — | — |
 | `writing-plans` | planning-execution | internal | core | external | stable | writes-files | yes | no | git-actions | — |
-| `create_mle_agent_package` | architecture-contracts | optional | python-ml | internal | stable | writes-files | yes | no | — | — |
-| `ui-ux-pro-max` | specialist | optional | frontend | external | stable | writes-files | yes | no | — | — |
-| `writing-clearly-and-concisely` | documentation-memory | optional | core | external | stable | writes-files | yes | no | — | — |
-| `bootstrap_company_brain` | lifecycle | hidden | company-context | internal | stable | writes-files | no | no | — | — |
 
 ## Triggers
 
@@ -171,24 +141,12 @@ Phrases the deterministic router (`python -m ml_python_base.skills_sync route "<
 | `brainstorm_quick` | explore options, scoped idea, quick brainstorm, trade-offs, which approach, compare approaches, options for, should we |
 | `brainstorming` | new subsystem, design a new, design the architecture, significant design, architecture is unclear, ambiguous requirements, design spec, greenfield, multi-tenant, from scratch, new platform, new service |
 | `generate_migration_plan` | migration, migrate, rollback plan, schema change, data migration, upgrade path, move from, cut over, rollback |
-| `plan_and_execute_feature` | implement, implement a feature, build a feature, add a feature, add support for, new endpoint, new command, approved plan, execute the plan, implement the plan, deliver the feature, feature request, build, change, update, bump, increase, reduce, rename, adjust, step by step |
+| `plan_and_execute_feature` | implement, implement a feature, build a feature, add a feature, add support for, new endpoint, new command, approved plan, execute the plan, implement the plan, deliver the feature, feature request, build, change, update, bump, increase, reduce, rename, adjust, step by step, end-to-end test, e2e, repository interface, use case, domain contract, decouple, dependency direction, boundary violation, clean architecture, document the change, dispatching independent tasks, subagents |
 | `requesting-code-review` | code review, review my changes, review the diff, review this pr, request review, second pair of eyes, before merging |
 | `research_current_info` | latest version, current version, is this still, has this changed, up-to-date, what is the latest, release notes, pricing, recent news |
 | `systematic_debugging` | failing test, fails with, traceback, exception, keyerror, bug, does not work, doesn't work, unexpected behavior, regression, crash, error when, broken |
-| `verify_changes` | verify, run the checks, quality gate, make check, is it done, final checks, run the tests and report, quality checks, functional verification, exercise the behavior, before merging |
+| `verify_changes` | verify, run the checks, quality gate, make check, is it done, final checks, run the tests and report, quality checks, functional verification, exercise the behavior, before merging, done with the branch, finish the branch, open a pull request |
 | `address_review` | address_review, address the review, address review comments, fix the review comments, answer the review, reviewer comments on my pr, atendé los comentarios del pr |
-| `create_domain_contract` | use case, repository interface, domain contract, persistence boundary, port and adapter, protocol for the repository |
-| `executing-plans` | execute the written plan, separate session, docs/superpowers/plans |
-| `finishing-a-development-branch` | finish the branch, merge or pr, open a pull request, create a pr, done with the branch, integrate the work, ready to merge |
-| `generate_e2e_tests` | end-to-end test, e2e, end to end, integration flow test, api flow test, cli flow test, critical flow |
-| `generate_implementation_docs` | implementation docs, document the change, update docs/, docs coverage, write the documentation |
-| `refactor_to_clean_architecture` | refactor, clean architecture, dependency direction, boundary violation, layer leak, decouple, move logic out of |
 | `retrospective` | retrospective, retro, record learnings, memory/learnings, what did we learn, close out the work, lessons learned |
-| `subagent-driven-development` | subagent, subagents, parallel tasks, dispatch, independent tasks |
 | `test-driven-development` | tdd, test first, write the test first, failing test first, red green refactor, regression test |
-| `using-git-worktrees` | worktree, isolated workspace, separate checkout, isolate the branch |
-| `validate_module_structure` | module placement, validate structure, dependency direction check, where should this module live, check the boundaries |
 | `writing-plans` | write the implementation plan, implementation plan from the spec, detailed plan, bite-sized tasks, plan document |
-| `create_mle_agent_package` | mle agent package, pip-installable agent, agent package scaffold, langchain package, model_core |
-| `ui-ux-pro-max` | ui, ux, landing page, dashboard design, css, tailwind, react component, color palette, typography, design system, responsive layout |
-| `writing-clearly-and-concisely` | rewrite this prose, clearer wording, make it concise, tighten the writing, commit message wording, documentation prose |
